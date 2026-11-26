@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#5E1F2E">
 <meta property="og:title" content="Hatana – Mode & élégance">
 <meta property="og:description" content="Mode et accessoires pour femmes, livrés à domicile.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://walidebo63-glitch.github.io/site/logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%235E1F2E'/%3E%3Crect x='30' y='30' width='40' height='40' rx='4' transform='rotate(45 50 50)' fill='none' stroke='%23C9A66B' stroke-width='3'/%3E%3Cpath d='M41 38v24M59 38v24M41 50h18' stroke='%23F7F1E8' stroke-width='5'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -70,6 +73,7 @@ footer{background:var(--br);color:#F7F1E8;text-align:center;padding:30px 18px}fo
 .wf{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;background:#25D366;display:grid;place-items:center;font-size:26px;text-decoration:none;z-index:8;box-shadow:0 2px 10px #0006}
 [dir=rtl] .wf{right:auto;left:14px}
 s{opacity:.55;margin-inline-end:6px;font-weight:400}
+.hw{padding:30px 18px 0}.hw .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:900px;margin:auto}.st{display:flex;gap:10px;align-items:center;background:var(--card);padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.5}.st b{background:var(--br);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;flex:none}
 #ts{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));background:#2B1017;color:#fff;padding:10px 18px;border-radius:22px;z-index:30;display:none;max-width:90%;text-align:center;box-shadow:0 2px 12px #0006}
 </style>
 </head>
@@ -78,14 +82,15 @@ s{opacity:.55;margin-inline-end:6px;font-weight:400}
 <div id="app"></div><div id="m"></div><div id="ts" role="status"></div>
 <script type="application/json" id="d">{"wa":"212617794356","em":"","ig":"hatana","feat":0,"p":[{"id":1,"fr":"Robe longue satin","ar":"فستان ساتان طويل","price":249,"colors":["Noir","Bordeaux","Beige"],"sizes":["S","M","L"],"img":"","stock":12,"packs":[{"n":"Pack 2 robes","p":449}],"imgs":[],"desc_fr":"","desc_ar":"","old":0},{"id":2,"fr":"Ensemble 2 pièces","ar":"طقم قطعتين","price":199,"colors":["Beige","Rose poudré"],"sizes":["M","L","XL"],"img":"","imgs":[],"desc_fr":"","desc_ar":"","old":0,"packs":[]},{"id":3,"fr":"Robe fleurie été","ar":"فستان صيفي مزهّر","price":179,"colors":["Rose","Blanc","Mauve"],"sizes":["S","M","L","XL"],"img":"","imgs":[],"desc_fr":"","desc_ar":"","old":0,"packs":[]}],"ship":{"fee":0,"free":0},"tx":{},"rv":[],"cd":""}</script>
 <script>
-const D=JSON.parse(document.getElementById('d').textContent);
-D.ship=D.ship||{fee:0,free:0};D.tx=D.tx||{};D.rv=D.rv||[];D.cd=D.cd||'';
-D.p.forEach(p=>{if(!p.imgs)p.imgs=p.img?[p.img]:[];p.desc_fr=p.desc_fr||'';p.desc_ar=p.desc_ar||'';p.old=p.old||0;p.packs=p.packs||[];p.colors=p.colors||[];p.sizes=p.sizes||[]});
+const norm=o=>{o.ship=o.ship||{fee:0,free:0};o.tx=o.tx||{};o.rv=o.rv||[];o.cd=o.cd||'';o.p.forEach(p=>{if(!p.imgs)p.imgs=p.img?[p.img]:[];p.desc_fr=p.desc_fr||'';p.desc_ar=p.desc_ar||'';p.old=p.old||0;p.packs=p.packs||[];p.colors=p.colors||[];p.sizes=p.sizes||[]});return o};
+const D=norm(JSON.parse(document.getElementById('d').textContent));
+let D0=JSON.stringify(D),PV={},UP=[],TKM='';
+const GH={o:'walidebo63-glitch',r:'site',b:'main'},S=u=>PV[u]||u;
 const CL={"Noir":["#000","أسود"],"Blanc":["#fff","أبيض"],"Beige":["#E8D8B8","بيج"],"Rouge":["#C00000","أحمر"],"Bordeaux":["#5E1F2E","عنابي"],"Rose":["#F4A6BF","وردي"],"Rose poudré":["#F0D5D0","وردي فاتح"],"Bleu nuit":["#14213D","أزرق ليلي"],"Vert émeraude":["#14453A","أخضر زمردي"],"Mocha":["#4A2F27","موكا"],"Mauve":["#8E5C7E","موف"],"Doré":["#C9A66B","ذهبي"]};
 const SZ=["XS","S","M","L","XL","XXL","Unique"],WA0='212600000000';
-const T={fr:{cta:"Découvrir la collection",shop:"Notre collection",sub:"Choisissez votre produit, votre couleur et votre taille.",ord:"Commander",name:"Nom complet",ph:"Téléphone",ad:"Adresse de livraison",ct:"Ville",q:"Quantité",co:"Couleur",sz:"Taille",send:"Envoyer ma commande sur WhatsApp",mail:"Envoyer par email",ft:"Commande simple · Livraison à domicile",msg:"Nouvelle commande Hatana",pr:"Produit",tot:"Total",out:"Épuisé",left:"Plus que",pk:"Offre",unit:"À l’unité",st:"Sous-total",sh:"Livraison",fr_:"Gratuite",sg:"Guide des tailles",rev:"Avis de nos clientes",h_dl:"Livraison",h_rt:"Retours et échanges",h_ab:"À propos",cdl:"L’offre se termine dans",wab:"Une question ? Écrivez-nous",ok:"OK",
+const T={fr:{cta:"Découvrir la collection",shop:"Notre collection",sub:"Choisissez votre produit, votre couleur et votre taille.",ord:"Commander",name:"Nom complet",ph:"Téléphone",ad:"Adresse de livraison",ct:"Ville",q:"Quantité",co:"Couleur",sz:"Taille",send:"Envoyer ma commande sur WhatsApp",mail:"Envoyer par email",ft:"Commande simple · Livraison à domicile",s1:"Choisissez votre produit, couleur et taille",s2:"Remplissez vos informations de livraison",s3:"Envoyez la commande sur WhatsApp",msg:"Nouvelle commande Hatana",pr:"Produit",tot:"Total",out:"Épuisé",left:"Plus que",pk:"Offre",unit:"À l’unité",st:"Sous-total",sh:"Livraison",fr_:"Gratuite",sg:"Guide des tailles",rev:"Avis de nos clientes",h_dl:"Livraison",h_rt:"Retours et échanges",h_ab:"À propos",cdl:"L’offre se termine dans",wab:"Une question ? Écrivez-nous",ok:"OK",
  e_all:"Merci de remplir tous les champs.",e_ph:"Numéro de téléphone invalide (ex : 0612345678).",e_wa:"La commande par WhatsApp n’est pas encore disponible.",ready:"Votre commande est prête",ow:"Ouvrir WhatsApp et envoyer",om_:"Ouvrir mon application email",cp:"Copier la commande",cpd:"Commande copiée ✔",cpf:"Copie impossible : sélectionnez le texte ci-dessus.",af:"Dans WhatsApp, appuyez sur Envoyer pour terminer. Votre commande n’est confirmée qu’une fois le message envoyé.",fb:"Si l’application ne s’ouvre pas, envoyez ce message à",bk:"Modifier",cls:"Fermer"},
-ar:{cta:"اكتشفي المجموعة",shop:"مجموعتنا",sub:"اختاري المنتج واللون والمقاس.",ord:"اطلبي الآن",name:"الاسم الكامل",ph:"رقم الهاتف",ad:"عنوان التوصيل",ct:"المدينة",q:"الكمية",co:"اللون",sz:"المقاس",send:"إرسال الطلب عبر واتساب",mail:"إرسال عبر البريد الإلكتروني",ft:"طلب بسيط · توصيل إلى المنزل",msg:"طلب جديد من هتانة",pr:"المنتج",tot:"المجموع",out:"نفدت الكمية",left:"بقي فقط",pk:"العرض",unit:"بالقطعة",st:"المجموع الفرعي",sh:"التوصيل",fr_:"مجاني",sg:"دليل المقاسات",rev:"آراء زبوناتنا",h_dl:"التوصيل",h_rt:"الإرجاع والاستبدال",h_ab:"من نحن",cdl:"ينتهي العرض بعد",wab:"سؤال؟ راسلينا",ok:"حسنا",
+ar:{cta:"اكتشفي المجموعة",shop:"مجموعتنا",sub:"اختاري المنتج واللون والمقاس.",ord:"اطلبي الآن",name:"الاسم الكامل",ph:"رقم الهاتف",ad:"عنوان التوصيل",ct:"المدينة",q:"الكمية",co:"اللون",sz:"المقاس",send:"إرسال الطلب عبر واتساب",mail:"إرسال عبر البريد الإلكتروني",ft:"طلب بسيط · توصيل إلى المنزل",s1:"اختاري المنتج واللون والمقاس",s2:"املئي معلومات التوصيل",s3:"أرسلي الطلب عبر واتساب",msg:"طلب جديد من هتانة",pr:"المنتج",tot:"المجموع",out:"نفدت الكمية",left:"بقي فقط",pk:"العرض",unit:"بالقطعة",st:"المجموع الفرعي",sh:"التوصيل",fr_:"مجاني",sg:"دليل المقاسات",rev:"آراء زبوناتنا",h_dl:"التوصيل",h_rt:"الإرجاع والاستبدال",h_ab:"من نحن",cdl:"ينتهي العرض بعد",wab:"سؤال؟ راسلينا",ok:"حسنا",
  e_all:"المرجو ملء جميع الخانات.",e_ph:"رقم الهاتف غير صحيح (مثال : 0612345678).",e_wa:"الطلب عبر واتساب غير متاح حاليا.",ready:"طلبك جاهز",ow:"فتح واتساب والإرسال",om_:"فتح تطبيق البريد",cp:"نسخ الطلب",cpd:"تم نسخ الطلب ✔",cpf:"تعذّر النسخ : حدّدي النص أعلاه.",af:"في واتساب، اضغطي على إرسال لإتمام الطلب. لا يتأكد طلبك إلا بعد إرسال الرسالة.",fb:"إذا لم يفتح التطبيق، أرسلي هذه الرسالة إلى",bk:"تعديل",cls:"إغلاق"}};
 const DEF={fr:{hero:"Mode & élégance",hs:"Des pièces choisies avec soin, livrées chez vous.",dl:"Livraison à domicile. Les frais et les délais vous sont confirmés lors de votre commande."},ar:{hero:"أناقة ورقيّ",hs:"قطع مختارة بعناية، تصلكِ حتى باب المنزل.",dl:"التوصيل إلى المنزل. نؤكد لكِ مصاريف التوصيل والمدة عند إتمام طلبك."}};
 let lang=(navigator.language||'').toLowerCase().indexOf('ar')==0?'ar':'fr',edit=false,canEdit=false,sel={},ed={},rd={},DP=null,dI=0,bk=null,LAST=null,tmr=0;
@@ -100,11 +105,12 @@ function R(){
  document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';document.body.classList.toggle('am',canEdit);
  const one=D.feat&&D.p.some(x=>x.id==D.feat),L=one?D.p.filter(x=>x.id==D.feat):D.p,cdOn=D.cd&&new Date(D.cd)>new Date();
  const sec=(id,h,b)=>b?`<section class="tx" id="${id}"><h2>${h}</h2><p>${esc(b).replace(/\n/g,'<br>')}</p></section>`:'';
- const card=p=>`<div class="card"><div class="ph" onclick="dm(${p.id})">${p.imgs[0]?`<img src="${p.imgs[0]}" alt="${esc(nm(p))}">`:logo}</div><div class="cb"><b onclick="dm(${p.id})" style="cursor:pointer">${esc(nm(p))}</b><span class="pr">${p.old>p.price?`<s>${p.old} DH</s>`:''}${p.price} DH</span>${sold(p)?`<b style="color:#c0392b">${t('out')}</b>`:p.stock!=null&&p.stock<=5?`<small>${t('left')} ${p.stock}</small>`:''}${p.packs.length?`<small>${p.packs.map(k=>esc(k.n)+' '+k.p+' DH').join(' · ')}</small>`:''}<div class="sw">${p.colors.map(c=>`<i title="${esc(cn(c))}" style="background:${col(c)[0]}"></i>`).join('')}</div></div>${edit?`<div class="ed"><button onclick="pm(${p.id})">✎</button><button title="Seul produit" onclick="D.feat=${p.id};R()">⭐</button><button onclick="dq(${p.id})">✕</button></div>`:''}<button class="cta" ${sold(p)?'disabled':''} onclick="om(${p.id})">${t('ord')}</button></div>`;
- const rvs=D.rv.length||edit?`<section><h2>${t('rev')}</h2><div class="rv">${D.rv.map((r,i)=>`<div class="rc">${r.img?`<img src="${r.img}" alt="">`:''}<div>${r.txt?`“${esc(r.txt)}”<br>`:''}<small>${esc(r.n)}</small>${edit?` <button onclick="D.rv.splice(${i},1);R()">✕</button>`:''}</div></div>`).join('')}</div></section>`:'';
+ const card=p=>`<div class="card"><div class="ph" onclick="dm(${p.id})">${p.imgs[0]?`<img src="${S(p.imgs[0])}" alt="${esc(nm(p))}">`:logo}</div><div class="cb"><b onclick="dm(${p.id})" style="cursor:pointer">${esc(nm(p))}</b><span class="pr">${p.old>p.price?`<s>${p.old} DH</s>`:''}${p.price} DH</span>${sold(p)?`<b style="color:#c0392b">${t('out')}</b>`:p.stock!=null&&p.stock<=5?`<small>${t('left')} ${p.stock}</small>`:''}${p.packs.length?`<small>${p.packs.map(k=>esc(k.n)+' '+k.p+' DH').join(' · ')}</small>`:''}<div class="sw">${p.colors.map(c=>`<i title="${esc(cn(c))}" style="background:${col(c)[0]}"></i>`).join('')}</div></div>${edit?`<div class="ed"><button onclick="pm(${p.id})">✎</button><button title="Seul produit" onclick="D.feat=${p.id};R()">⭐</button><button onclick="dq(${p.id})">✕</button></div>`:''}<button class="cta" ${sold(p)?'disabled':''} onclick="om(${p.id})">${t('ord')}</button></div>`;
+ const rvs=D.rv.length||edit?`<section><h2>${t('rev')}</h2><div class="rv">${D.rv.map((r,i)=>`<div class="rc">${r.img?`<img src="${S(r.img)}" alt="">`:''}<div>${r.txt?`“${esc(r.txt)}”<br>`:''}<small>${esc(r.n)}</small>${edit?` <button onclick="D.rv.splice(${i},1);R()">✕</button>`:''}</div></div>`).join('')}</div></section>`:'';
  $('#app').innerHTML=`<header>${logo}<b>HATANA</b><button class="lg" onclick="sl()">${lang=='fr'?'العربية':'Français'}</button></header>
  ${cdOn?'<div class="cd" id="cd"></div>':''}
  <div class="hero"><h1>${esc(X('hero'))}</h1><i></i><p>${esc(X('hs'))}</p><a class="cta" href="#shop">${t('cta')}</a></div>
+ <div class="hw"><div class="g"><div class="st"><b>1</b><span>${t('s1')}</span></div><div class="st"><b>2</b><span>${t('s2')}</span></div><div class="st"><b>3</b><span>${t('s3')}</span></div></div></div>
  <section id="shop"><h2>${t('shop')}</h2><p class="sub">${t('sub')}</p><div class="grid${one?' one':''}">${L.map(card).join('')}</div></section>
  ${rvs}${sec('dl',t('h_dl'),X('dl'))}${sec('rt',t('h_rt'),X('rt'))}${sec('ab',t('h_ab'),X('ab'))}
  <footer>${t('ft')}<br><a href="https://instagram.com/${esc(D.ig)}" target="_blank" rel="noopener">@${esc(D.ig)}</a></footer>
@@ -123,7 +129,7 @@ const XB=`<button class="x" aria-label="×" onclick="cl()">×</button>`;
 $('#m').addEventListener('click',e=>{if(e.target.id=='m')cl()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')cl()});
 function dm(id){DP=D.p.find(x=>x.id==id);dI=0;DV()}
-function DV(){const p=DP,im=p.imgs,d=lang=='ar'?p.desc_ar:p.desc_fr;open_(`<div class="box">${XB}${im.length?`<img class="big" src="${im[dI]}" alt="${esc(nm(p))}">${im.length>1?`<div class="th">${im.map((u,i)=>`<img src="${u}" alt="" class="${i==dI?'on':''}" onclick="dI=${i};DV()">`).join('')}</div>`:''}`:''}<h2>${esc(nm(p))}</h2><div class="pr">${p.old>p.price?`<s>${p.old} DH</s>`:''}${p.price} DH</div>${d?`<p style="line-height:1.8">${esc(d).replace(/\n/g,'<br>')}</p>`:''}<div class="sw">${p.colors.map(c=>`<i title="${esc(cn(c))}" style="background:${col(c)[0]}"></i>`).join('')}</div>${X('sg')?`<button class="lk" onclick="SG(DV)">${t('sg')}</button>`:''}<button class="cta w" ${sold(p)?'disabled':''} onclick="om(${p.id})">${t('ord')}</button></div>`)}
+function DV(){const p=DP,im=p.imgs,d=lang=='ar'?p.desc_ar:p.desc_fr;open_(`<div class="box">${XB}${im.length?`<img class="big" src="${S(im[dI])}" alt="${esc(nm(p))}">${im.length>1?`<div class="th">${im.map((u,i)=>`<img src="${S(u)}" alt="" class="${i==dI?'on':''}" onclick="dI=${i};DV()">`).join('')}</div>`:''}`:''}<h2>${esc(nm(p))}</h2><div class="pr">${p.old>p.price?`<s>${p.old} DH</s>`:''}${p.price} DH</div>${d?`<p style="line-height:1.8">${esc(d).replace(/\n/g,'<br>')}</p>`:''}<div class="sw">${p.colors.map(c=>`<i title="${esc(cn(c))}" style="background:${col(c)[0]}"></i>`).join('')}</div>${X('sg')?`<button class="lk" onclick="SG(DV)">${t('sg')}</button>`:''}<button class="cta w" ${sold(p)?'disabled':''} onclick="om(${p.id})">${t('ord')}</button></div>`)}
 function SG(fn){bk=fn;open_(`<div class="box">${XB}<h2>${t('sg')}</h2><p style="line-height:1.9">${esc(X('sg')).replace(/\n/g,'<br>')}</p><button class="cta w" onclick="bk()">${t('ok')}</button></div>`)}
 function om(id){const p=D.p.find(x=>x.id==id);sel={p,c:p.colors[0]||'',s:p.sizes[0]||'',k:null};OF()}
 const up1=p=>sel.k!=null&&p.packs[sel.k]?p.packs[sel.k].p:p.price;
@@ -165,33 +171,54 @@ function PF(){open_(`<div class="box">${XB}<h2>Produit</h2>
  <label>Packs (ex : Pack 2:449, Pack 3:599)</label><input value="${esc((ed.packs||[]).map(k=>k.n+':'+k.p).join(', '))}" oninput="ed.packs=this.value.split(',').map(s=>s.split(':')).filter(a=>a[1]&&+a[1]>0).map(a=>({n:a[0].trim(),p:+a[1]}))">
  <label>Description (FR)</label><textarea oninput="ed.desc_fr=this.value">${esc(ed.desc_fr)}</textarea><label>Description (AR)</label><textarea dir="rtl" oninput="ed.desc_ar=this.value">${esc(ed.desc_ar)}</textarea>
  <label>Couleurs</label>${ch(Object.keys(CL),'colors',1,v=>ed.colors.includes(v))}<label>Tailles</label>${ch(SZ,'sizes',0,v=>ed.sizes.includes(v))}
- <label>Photos (touche une photo = couverture)</label><input type="file" accept="image/*" multiple onchange="up(this.files)"><div class="th">${ed.imgs.map((u,i)=>`<span class="tw"><img src="${u}" alt="" class="${i==0?'on':''}" onclick="ed.imgs.unshift(ed.imgs.splice(${i},1)[0]);PF()"><b onclick="ed.imgs.splice(${i},1);PF()">✕</b></span>`).join('')}</div>
+ <label>Photos (touche une photo = couverture)</label><input type="file" accept="image/*" multiple onchange="up(this.files)"><div class="th">${ed.imgs.map((u,i)=>`<span class="tw"><img src="${S(u)}" alt="" class="${i==0?'on':''}" onclick="ed.imgs.unshift(ed.imgs.splice(${i},1)[0]);PF()"><b onclick="ed.imgs.splice(${i},1);PF()">✕</b></span>`).join('')}</div>
  <div class="er" id="er" role="alert"></div><button ${B} onclick="sv()">OK</button></div>`)}
 function shrink(f){return new Promise(res=>{try{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b||f)},'image/jpeg',.84)};im.onerror=()=>res(f);im.src=u}catch(e){res(f)}})}
-async function upl(f){const a=await claude.use('assets');if(!a){toast('Upload indisponible');return null}try{return (await a.upload(await shrink(f))).url}catch(e){toast('Erreur upload, réessaie');return null}}
-async function up(fs){toast('Envoi des photos…');for(const f of fs){const u=await upl(f);if(u)ed.imgs.push(u)}$('#ts').style.display='none';PF()}
+const b2b=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+async function upl(f){try{const b=await shrink(f),b64=await b2b(b),path='img/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.jpg';PV[path]='data:image/jpeg;base64,'+b64;UP.push({path,b64});return path}catch(e){toast('Photo illisible, réessaie');return null}}
+async function up(fs){toast('Préparation des photos…');for(const f of fs){const u=await upl(f);if(u)ed.imgs.push(u)}$('#ts').style.display='none';PF()}
 function sv(){if(!ed.fr.trim()){er('Ajoute le nom du produit (FR).');return}if(!(ed.price>0)){er('Ajoute le prix (plus grand que 0).');return}ed.fr=ed.fr.trim();if(!ed.id){ed.id=Date.now();D.p.push(ed)}else D.p[D.p.findIndex(x=>x.id==ed.id)]=ed;cl();R()}
 function dq(id){const p=D.p.find(x=>x.id==id);open_(`<div class="box" style="text-align:center"><h2>Supprimer « ${esc(p.fr)} » ?</h2><button class="cta w" style="background:#b3261e;color:#fff" onclick="rm(${id})">Supprimer</button><button class="cta w ghost" onclick="cl()">Annuler</button></div>`)}
 function rm(id){D.p=D.p.filter(x=>x.id!=id);if(D.feat==id)D.feat=0;cl();R()}
-function RV(){open_(`<div class="box">${XB}<h2>Avis client</h2><label>Prénom / nom</label><input value="${esc(rd.n)}" oninput="rd.n=this.value"><label>Texte (facultatif)</label><textarea oninput="rd.txt=this.value">${esc(rd.txt)}</textarea><label>Capture d’écran / photo (facultatif)</label><input type="file" accept="image/*" onchange="rup(this.files[0])">${rd.img?`<img src="${rd.img}" alt="" style="width:90px;margin-top:8px;border-radius:8px">`:''}<div class="er" id="er" role="alert"></div><button ${B} onclick="rs()">OK</button></div>`)}
+function RV(){open_(`<div class="box">${XB}<h2>Avis client</h2><label>Prénom / nom</label><input value="${esc(rd.n)}" oninput="rd.n=this.value"><label>Texte (facultatif)</label><textarea oninput="rd.txt=this.value">${esc(rd.txt)}</textarea><label>Capture d’écran / photo (facultatif)</label><input type="file" accept="image/*" onchange="rup(this.files[0])">${rd.img?`<img src="${S(rd.img)}" alt="" style="width:90px;margin-top:8px;border-radius:8px">`:''}<div class="er" id="er" role="alert"></div><button ${B} onclick="rs()">OK</button></div>`)}
 function rs(){if(!(rd.n||'').trim()){er('Ajoute un prénom ou un nom.');return}if(!(rd.txt||'').trim()&&!rd.img){er('Ajoute un texte ou une photo.');return}D.rv.push(rd);rd={};cl();R()}
-async function rup(f){if(!f)return;toast('Envoi de la photo…');const u=await upl(f);$('#ts').style.display='none';if(u){rd.img=u;RV()}}
+async function rup(f){if(!f)return;toast('Préparation de la photo…');const u=await upl(f);$('#ts').style.display='none';if(u){rd.img=u;RV()}}
 function ST(){open_(`<div class="box">${XB}<h2>Réglages</h2>
  <label>Numéro WhatsApp (ex : 212661234567)</label><input inputmode="numeric" value="${esc(D.wa)}" oninput="D.wa=this.value.replace(/[^0-9]/g,'')">
  <label>Email pour recevoir les commandes (facultatif)</label><input type="email" value="${esc(D.em)}" oninput="D.em=this.value.trim()">
  <label>Instagram (sans @)</label><input value="${esc(D.ig)}" oninput="D.ig=this.value.trim().replace('@','')">
  <div class="row"><div><label>Frais de livraison (DH)</label><input type="number" value="${D.ship.fee||''}" oninput="D.ship.fee=+this.value||0"></div><div><label>Gratuite à partir de (DH)</label><input type="number" value="${D.ship.free||''}" oninput="D.ship.free=+this.value||0"></div></div>
  <label>Fin de l’offre (compte à rebours, facultatif)</label><input type="datetime-local" value="${esc(D.cd)}" oninput="D.cd=this.value">
- <button ${B} onclick="cl();R()">OK</button></div>`)}
-const TK=[['hero','Titre principal'],['hs','Sous-titre'],['dl','Livraison'],['rt','Retours / échanges'],['ab','À propos de Hatana'],['sg','Guide des tailles'],['cdt','Texte du compte à rebours']];
-function TX(){open_(`<div class="box">${XB}<h2>Textes du site</h2>${TK.map(([k,l])=>['fr','ar'].map(g=>`<label>${l} (${g.toUpperCase()})</label><textarea ${g=='ar'?'dir="rtl"':''} oninput="D.tx['${k}_${g}']=this.value">${esc(D.tx[k+'_'+g]||DEF[g][k]||'')}</textarea>`).join('')).join('')}<button ${B} onclick="cl();R()">OK</button></div>`)}
-async function pub(){const a=await claude.use('artifact');if(!a){toast('Publication indisponible');return}
- const c=document.documentElement.cloneNode(true);c.setAttribute('lang','fr');c.setAttribute('dir','ltr');c.querySelector('body').removeAttribute('class');c.querySelector('#app').innerHTML='';c.querySelector('#m').innerHTML='';c.querySelector('#m').className='';c.querySelector('#ts').innerHTML='';c.querySelector('#ts').removeAttribute('style');
- c.querySelector('#d').textContent=JSON.stringify(D).replace(/</g,'\\u003c');
+ <button ${B} onclick="cl();R()">OK</button><button class="lk" style="margin-top:10px" onclick="tkOut()">Quitter le mode admin sur cet appareil</button></div>`)}
+const TKS=[['hero','Titre principal'],['hs','Sous-titre'],['dl','Livraison'],['rt','Retours / échanges'],['ab','À propos de Hatana'],['sg','Guide des tailles'],['cdt','Texte du compte à rebours']];
+function TX(){open_(`<div class="box">${XB}<h2>Textes du site</h2>${TKS.map(([k,l])=>['fr','ar'].map(g=>`<label>${l} (${g.toUpperCase()})</label><textarea ${g=='ar'?'dir="rtl"':''} oninput="D.tx['${k}_${g}']=this.value">${esc(D.tx[k+'_'+g]||DEF[g][k]||'')}</textarea>`).join('')).join('')}<button ${B} onclick="cl();R()">OK</button></div>`)}
+const TKN=()=>{try{return localStorage.getItem('hatana_gh')||TKM}catch(e){return TKM}};
+const u8b64=x=>{const a=new TextEncoder().encode(x);let y='';for(let i=0;i<a.length;i+=8192)y+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(y)};
+const b64u8=x=>new TextDecoder().decode(Uint8Array.from(atob(x.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(method,path,body){const r=await fetch(`https://api.github.com/repos/${GH.o}/${GH.r}/contents/${path}`+(method=='GET'?`?ref=${GH.b}&t=${Date.now()}`:''),{method,headers:{Authorization:'Bearer '+TKN(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!r.ok){const e=new Error('gh'+r.status);e.status=r.status;throw e}return r.json()}
+function TK(){open_(`<div class="box">${XB}<h2>Mode admin</h2><p class="nt">Colle ici ton token GitHub. Il reste seulement sur cet appareil. Ne le partage avec personne.</p><label>Token GitHub</label><input id="tk" type="password" autocomplete="off" placeholder="github_pat_…"><div class="er" id="er" role="alert"></div><button ${B} onclick="tkS()">Valider</button></div>`)}
+async function tkS(){const v=$('#tk').value.trim();if(!/^(github_pat_|ghp_)/.test(v)){er('Token invalide : il commence par github_pat_');return}
+ try{const r=await fetch(`https://api.github.com/repos/${GH.o}/${GH.r}`,{headers:{Authorization:'Bearer '+v,Accept:'application/vnd.github+json'}});if(!r.ok){er(r.status==401?'Token refusé par GitHub.':'Ce token n’a pas accès au dépôt « site ».');return}}catch(e){er('Pas de connexion à GitHub.');return}
+ try{localStorage.setItem('hatana_gh',v)}catch(e){TKM=v}
+ canEdit=true;cl();R()}
+function tkOut(){try{localStorage.removeItem('hatana_gh')}catch(e){}TKM='';canEdit=false;edit=false;cl();R()}
+async function pub(){
+ if(!TKN()){TK();return}
  toast('Publication en cours…');
- try{await a.publish('<!DOCTYPE html>'+c.outerHTML)}catch(e){toast('Erreur de publication, réessaie')}}
+ try{
+  const cur=await gh('GET','index.html'),html=b64u8(cur.content),m=/(<script type="application\/json" id="d">)([\s\S]*?)(<\/script>)/.exec(html);
+  if(!m)throw new Error('format');
+  if(JSON.stringify(norm(JSON.parse(m[2])))!==D0){toast('⚠ Le site a été modifié ailleurs. Recharge la page (avec #admin) puis refais ta modification.');return}
+  const used=new Set([].concat(...D.p.map(p=>p.imgs),D.rv.map(r=>r.img)).filter(Boolean));
+  for(const u of UP.filter(x=>used.has(x.path))){try{await gh('PUT',u.path,{message:'Photo ajoutée',content:u.b64,branch:GH.b})}catch(e){if(e.status!=422)throw e}}
+  const json=JSON.stringify(D).replace(/</g,'\\u003c'),out=html.replace(m[0],()=>m[1]+json+m[3]);
+  await gh('PUT','index.html',{message:'Mise à jour du site (produits et réglages)',content:u8b64(out),sha:cur.sha,branch:GH.b});
+  UP=UP.filter(x=>!used.has(x.path));D0=JSON.stringify(norm(JSON.parse(json)));
+  toast('✔ Publié. Visible sur le site dans 1 à 2 minutes.');
+ }catch(e){toast(e.status==401?'Token invalide ou expiré.':(e.status==403||e.status==404)?'Pas d’accès au dépôt : vérifie les permissions du token.':(e.status==409||e.status==422)?'Conflit, réessaie.':'Erreur de publication, réessaie.')}}
 R();
-(async()=>{try{const u=await claude.use('user');if(u&&(u.canEdit()||u.isOwner())){canEdit=true;R()}}catch(e){}})();
+function chkAdmin(){if(location.hash=='#admin'){if(TKN()){canEdit=true;R()}else TK()}}
+addEventListener('hashchange',chkAdmin);chkAdmin();
 </script>
 </body>
 </html>
