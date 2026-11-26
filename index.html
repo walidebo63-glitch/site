@@ -83,7 +83,7 @@ s{opacity:.55;margin-inline-end:6px;font-weight:400}
 <div id="app"></div><div id="m"></div><div id="ts" role="status"></div>
 <script type="application/json" id="d">{"wa":"212617794356","em":"","ig":"hatana","feat":0,"p":[{"id":1,"fr":"Robe longue satin","ar":"فستان ساتان طويل","price":249,"colors":["Noir","Bordeaux","Beige"],"sizes":["S","M","L"],"img":"","stock":12,"packs":[{"n":"Pack 2 robes","p":449}],"imgs":[],"desc_fr":"","desc_ar":"","old":0},{"id":2,"fr":"Ensemble 2 pièces","ar":"طقم قطعتين","price":199,"colors":["Beige","Rose poudré"],"sizes":["M","L","XL"],"img":"","imgs":[],"desc_fr":"","desc_ar":"","old":0,"packs":[]},{"id":3,"fr":"Robe fleurie été","ar":"فستان صيفي مزهّر","price":179,"colors":["Rose","Blanc","Mauve"],"sizes":["S","M","L","XL"],"img":"","imgs":[],"desc_fr":"","desc_ar":"","old":0,"packs":[]}],"ship":{"fee":0,"free":0},"tx":{},"rv":[],"cd":""}</script>
 <script>
-const norm=o=>{o.ship=o.ship||{fee:0,free:0};o.tx=o.tx||{};o.rv=o.rv||[];o.cd=o.cd||'';o.px=o.px||'';o.p.forEach(p=>{if(!p.imgs)p.imgs=p.img?[p.img]:[];p.desc_fr=p.desc_fr||'';p.desc_ar=p.desc_ar||'';p.old=p.old||0;p.packs=p.packs||[];p.colors=p.colors||[];p.sizes=p.sizes||[]});return o};
+const norm=o=>{o.ship=o.ship||{fee:0,free:0};o.tx=o.tx||{};o.rv=o.rv||[];o.cd=o.cd||'';o.px=o.px||'';o.sh=o.sh||'';o.p.forEach(p=>{if(!p.imgs)p.imgs=p.img?[p.img]:[];p.desc_fr=p.desc_fr||'';p.desc_ar=p.desc_ar||'';p.old=p.old||0;p.packs=p.packs||[];p.colors=p.colors||[];p.sizes=p.sizes||[]});return o};
 const D=norm(JSON.parse(document.getElementById('d').textContent));
 let D0=JSON.stringify(D),PV={},UP=[],TKM='';
 const GH={o:'walidebo63-glitch',r:'site',b:'main'},S=u=>PV[u]||u;
@@ -156,7 +156,7 @@ function go(k){
  const d=new Date(),pad=n=>String(n).padStart(2,'0'),dt=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(),no='HT'+pad(d.getDate())+pad(d.getMonth()+1)+'-'+pad(d.getHours())+pad(d.getMinutes()),
  ln=[no,dt,v('n'),v('ph'),v('ad'),v('ct'),p.fr+pk,sel.c||'-',sel.s||'-',c.q].join(' | '),full=m+'\n\n'+no+' · '+dt+'\nExcel :\n'+ln,
  u=k=='e'?'mailto:'+D.em+'?subject='+encodeURIComponent(t('msg')+' '+no)+'&body='+encodeURIComponent(full):'https://wa.me/'+D.wa+'?text='+encodeURIComponent(full);
- LAST={full,u,k,m:m+'\n'+no+' · '+dt,f:ff()};trk('Lead');RD()}
+ LAST={full,u,k,m:m+'\n'+no+' · '+dt,f:ff()};trk('Lead');snd(ln);RD()}
 function RD(){const L=LAST,dest=L.k=='e'?D.em:'+'+D.wa;
  open_(`<div class="box">${XB}<h2>${t('ready')}</h2><div class="msg">${esc(L.m).replace(/\n/g,'<br>')}</div>
  <a class="cta w ${L.k=='e'?'':'wa'}" href="${esc(L.u)}" target="_blank" rel="noopener">${L.k=='e'?t('om_'):t('ow')}</a>
@@ -190,6 +190,7 @@ function ST(){open_(`<div class="box">${XB}<h2>Réglages</h2>
  <label>Email pour recevoir les commandes (facultatif)</label><input type="email" value="${esc(D.em)}" oninput="D.em=this.value.trim()">
  <label>Instagram (sans @)</label><input value="${esc(D.ig)}" oninput="D.ig=this.value.trim().replace('@','')">
  <div class="row"><div><label>Frais de livraison (DH)</label><input type="number" value="${D.ship.fee||''}" oninput="D.ship.fee=+this.value||0"></div><div><label>Gratuite à partir de (DH)</label><input type="number" value="${D.ship.free||''}" oninput="D.ship.free=+this.value||0"></div></div>
+ <label>Lien Google Sheet des commandes (facultatif)</label><input placeholder="https://script.google.com/macros/s/…/exec" value="${esc(D.sh)}" oninput="D.sh=this.value.trim()">
  <label>ID Pixel Meta (pour les pubs, facultatif)</label><input inputmode="numeric" value="${esc(D.px)}" oninput="D.px=this.value.replace(/[^0-9]/g,'')">
  <label>Fin de l’offre (compte à rebours, facultatif)</label><input type="datetime-local" value="${esc(D.cd)}" oninput="D.cd=this.value">
  <button ${B} onclick="cl();R()">OK</button><button class="lk" style="margin-top:10px" onclick="tkOut()">Quitter le mode admin sur cet appareil</button></div>`)}
@@ -222,6 +223,7 @@ async function pub(){
 R();
 function px(){if(!/^\d{8,20}$/.test(D.px||'')||window.fbq)return;!function(f,b,e,v,n,t,s){n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',D.px);fbq('track','PageView')}
 function trk(e){try{if(window.fbq&&!canEdit)fbq('track',e)}catch(x){}}
+function snd(l){try{if(canEdit||!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(D.sh||''))return;fetch(D.sh,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:l,keepalive:true}).catch(()=>{})}catch(e){}}
 function cpl(id){const u=location.origin+location.pathname+'#p='+id;try{navigator.clipboard.writeText(u).then(()=>toast('Lien copié : '+u),()=>toast(u))}catch(e){toast(u)}}
 function deep(){const m=/^#p=(\d+)$/.exec(location.hash);if(m&&D.p.some(x=>x.id==+m[1]))dm(+m[1])}
 function chkAdmin(){px();if(location.hash=='#admin'){if(TKN()){canEdit=true;R()}else TK()}}
