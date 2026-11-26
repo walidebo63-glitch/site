@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hatana – Mode & élégance</title>
+<meta name="description" content="Hatana : mode et accessoires pour femmes, livrés à domicile. Commandez en quelques secondes.">
+<meta name="theme-color" content="#5E1F2E">
+<meta property="og:title" content="Hatana – Mode & élégance">
+<meta property="og:description" content="Mode et accessoires pour femmes, livrés à domicile.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%235E1F2E'/%3E%3Crect x='30' y='30' width='40' height='40' rx='4' transform='rotate(45 50 50)' fill='none' stroke='%23C9A66B' stroke-width='3'/%3E%3Cpath d='M41 38v24M59 38v24M41 50h18' stroke='%23F7F1E8' stroke-width='5'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F1E8;--tx:#2B2B2B;--card:#fff;--br:#5E1F2E;--gd:#C9A66B;--mu:#7a6a60;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1416;--tx:#f3eadf;--card:#2a1d21;--mu:#bfae9f;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif}
+h1,h2{font-family:'Playfair Display',Georgia,serif;margin:0}
+[dir=rtl] h1,[dir=rtl] h2{font-family:Cairo,serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--br);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--br);color:#F7F1E8;display:flex;align-items:center;gap:12px;padding:10px 18px}
+header svg{width:40px;height:40px}header b{font:700 20px 'Playfair Display',serif;letter-spacing:.2em;flex:1}
+button{font:inherit;cursor:pointer}
+.lg{background:none;border:1px solid var(--gd);color:var(--gd);border-radius:20px;padding:4px 14px}
+.hero{background:var(--br);color:#F7F1E8;text-align:center;padding:64px 20px 72px}
+.hero h1{font-size:clamp(34px,7vw,60px);color:#F7F1E8}.hero i{display:block;width:70px;height:2px;background:var(--gd);margin:18px auto}
+.hero p{max-width:520px;margin:0 auto 26px;opacity:.9;line-height:1.7}
+.cta{background:var(--gd);color:#2B1017;border:0;border-radius:30px;padding:13px 30px;font-weight:700;text-decoration:none;display:inline-block;text-align:center}
+.cta[disabled]{opacity:.4;cursor:not-allowed}
+.cta.w{width:100%;margin-top:14px}.cta.ghost{background:transparent;border:1px solid var(--gd);color:var(--tx)}
+.cta.wa{background:#25D366;color:#06260f}
+section{max-width:1100px;margin:auto;padding:46px 18px}
+section h2{text-align:center;font-size:32px;color:var(--br)}@media (prefers-color-scheme:dark){section h2{color:var(--gd)}}
+.sub{text-align:center;color:var(--mu);margin:8px 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.grid.one{grid-template-columns:minmax(0,420px);justify-content:center}
+.card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 2px 12px #0002;display:flex;flex-direction:column}
+.ph{aspect-ratio:4/5;background:linear-gradient(135deg,#5E1F2E,#8b3a4d);display:grid;place-items:center;cursor:pointer}.ph svg{width:70px;opacity:.7}.ph img{width:100%;height:100%;object-fit:cover}
+.cb{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}.cb b{font-size:17px}
+.pr{color:var(--br);font-weight:700}@media (prefers-color-scheme:dark){.pr{color:var(--gd)}}
+.sw{display:flex;gap:6px;flex-wrap:wrap}.sw i{width:18px;height:18px;border-radius:50%;border:1px solid #8886}
+.card .cta{margin:0 14px 14px}
+#m{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}#m.o{display:flex}
+.box{background:var(--card);width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.box h2{font-size:22px;margin-bottom:12px;color:var(--br)}@media (prefers-color-scheme:dark){.box h2{color:var(--gd)}}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #8885;border-radius:10px;font:inherit;background:var(--bg);color:var(--tx)}
+textarea{min-height:70px}
+.ch{display:flex;gap:8px;flex-wrap:wrap}.ch span{padding:7px 14px;border:1px solid #8888;border-radius:20px;cursor:pointer;font-size:14px}.ch span.on{background:var(--br);color:#fff;border-color:var(--br)}
+.ch span.cs{display:flex;align-items:center;gap:6px}.ch span.cs i{width:14px;height:14px;border-radius:50%;border:1px solid #8886}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.x{float:right;background:none;border:0;font-size:26px;line-height:1;color:var(--mu)}[dir=rtl] .x{float:left}
+footer{background:var(--br);color:#F7F1E8;text-align:center;padding:30px 18px}footer a{color:var(--gd)}
+.am footer{padding-bottom:130px}
+.adm{flex-wrap:wrap;position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;right:14px;z-index:15;display:flex;gap:8px;max-width:calc(100% - 100px)}
+.adm button{border:0;border-radius:22px;padding:10px 16px;background:#2B1017;color:#fff;box-shadow:0 2px 10px #0006}
+.ed{display:flex;gap:6px;padding:0 14px 12px}.ed button{flex:1;border:1px solid #8886;background:none;color:var(--tx);border-radius:8px;padding:6px}
+.cd{background:var(--gd);color:#2B1017;text-align:center;padding:8px;font-weight:700;letter-spacing:.04em}
+.tx p{max-width:720px;margin:12px auto 0;line-height:1.9;text-align:center}
+.rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:20px}
+.rc{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0002}.rc img{width:100%;display:block}.rc div{padding:10px;font-size:14px}
+.big{width:100%;border-radius:12px;display:block}
+.th{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.th img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid transparent;cursor:pointer}.th img.on{border-color:var(--br)}
+.tw{position:relative}.tw b{position:absolute;top:-6px;right:-6px;background:#b3261e;color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;font-size:12px;line-height:20px;cursor:pointer}
+.lk{background:none;border:0;color:var(--br);text-decoration:underline;padding:6px 0}@media (prefers-color-scheme:dark){.lk{color:var(--gd)}}
+.sm{background:var(--bg);border-radius:10px;padding:10px;margin-top:14px;font-size:14px;line-height:1.8}
+.er{color:#b3261e;font-size:14px;margin-top:12px;min-height:0}@media (prefers-color-scheme:dark){.er{color:#ff8a80}}
+.msg{background:var(--bg);border-radius:10px;padding:12px;font-size:14px;line-height:1.7;margin:10px 0;word-break:break-word}
+.nt{font-size:13px;color:var(--mu);line-height:1.7;margin:10px 0}
+.wf{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;background:#25D366;display:grid;place-items:center;font-size:26px;text-decoration:none;z-index:8;box-shadow:0 2px 10px #0006}
+[dir=rtl] .wf{right:auto;left:14px}
+s{opacity:.55;margin-inline-end:6px;font-weight:400}
+#ts{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));background:#2B1017;color:#fff;padding:10px 18px;border-radius:22px;z-index:30;display:none;max-width:90%;text-align:center;box-shadow:0 2px 12px #0006}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px;text-align:center">Hatana – activez JavaScript pour voir la boutique.</p></noscript>
+<div id="app"></div><div id="m"></div><div id="ts" role="status"></div>
+<script type="application/json" id="d">{"wa":"212617794356","em":"","ig":"hatana","feat":0,"p":[{"id":1,"fr":"Robe longue satin","ar":"فستان ساتان طويل","price":249,"colors":["Noir","Bordeaux","Beige"],"sizes":["S","M","L"],"img":"","stock":12,"packs":[{"n":"Pack 2 robes","p":449}],"imgs":[],"desc_fr":"","desc_ar":"","old":0},{"id":2,"fr":"Ensemble 2 pièces","ar":"طقم قطعتين","price":199,"colors":["Beige","Rose poudré"],"sizes":["M","L","XL"],"img":"","imgs":[],"desc_fr":"","desc_ar":"","old":0,"packs":[]},{"id":3,"fr":"Robe fleurie été","ar":"فستان صيفي مزهّر","price":179,"colors":["Rose","Blanc","Mauve"],"sizes":["S","M","L","XL"],"img":"","imgs":[],"desc_fr":"","desc_ar":"","old":0,"packs":[]}],"ship":{"fee":0,"free":0},"tx":{},"rv":[],"cd":""}</script>
+<script>
+const D=JSON.parse(document.getElementById('d').textContent);
+D.ship=D.ship||{fee:0,free:0};D.tx=D.tx||{};D.rv=D.rv||[];D.cd=D.cd||'';
+D.p.forEach(p=>{if(!p.imgs)p.imgs=p.img?[p.img]:[];p.desc_fr=p.desc_fr||'';p.desc_ar=p.desc_ar||'';p.old=p.old||0;p.packs=p.packs||[];p.colors=p.colors||[];p.sizes=p.sizes||[]});
+const CL={"Noir":["#000","أسود"],"Blanc":["#fff","أبيض"],"Beige":["#E8D8B8","بيج"],"Rouge":["#C00000","أحمر"],"Bordeaux":["#5E1F2E","عنابي"],"Rose":["#F4A6BF","وردي"],"Rose poudré":["#F0D5D0","وردي فاتح"],"Bleu nuit":["#14213D","أزرق ليلي"],"Vert émeraude":["#14453A","أخضر زمردي"],"Mocha":["#4A2F27","موكا"],"Mauve":["#8E5C7E","موف"],"Doré":["#C9A66B","ذهبي"]};
+const SZ=["XS","S","M","L","XL","XXL","Unique"],WA0='212600000000';
+const T={fr:{cta:"Découvrir la collection",shop:"Notre collection",sub:"Choisissez votre produit, votre couleur et votre taille.",ord:"Commander",name:"Nom complet",ph:"Téléphone",ad:"Adresse de livraison",ct:"Ville",q:"Quantité",co:"Couleur",sz:"Taille",send:"Envoyer ma commande sur WhatsApp",mail:"Envoyer par email",ft:"Commande simple · Livraison à domicile",msg:"Nouvelle commande Hatana",pr:"Produit",tot:"Total",out:"Épuisé",left:"Plus que",pk:"Offre",unit:"À l’unité",st:"Sous-total",sh:"Livraison",fr_:"Gratuite",sg:"Guide des tailles",rev:"Avis de nos clientes",h_dl:"Livraison",h_rt:"Retours et échanges",h_ab:"À propos",cdl:"L’offre se termine dans",wab:"Une question ? Écrivez-nous",ok:"OK",
+ e_all:"Merci de remplir tous les champs.",e_ph:"Numéro de téléphone invalide (ex : 0612345678).",e_wa:"La commande par WhatsApp n’est pas encore disponible.",ready:"Votre commande est prête",ow:"Ouvrir WhatsApp et envoyer",om_:"Ouvrir mon application email",cp:"Copier la commande",cpd:"Commande copiée ✔",cpf:"Copie impossible : sélectionnez le texte ci-dessus.",af:"Dans WhatsApp, appuyez sur Envoyer pour terminer. Votre commande n’est confirmée qu’une fois le message envoyé.",fb:"Si l’application ne s’ouvre pas, envoyez ce message à",bk:"Modifier",cls:"Fermer"},
+ar:{cta:"اكتشفي المجموعة",shop:"مجموعتنا",sub:"اختاري المنتج واللون والمقاس.",ord:"اطلبي الآن",name:"الاسم الكامل",ph:"رقم الهاتف",ad:"عنوان التوصيل",ct:"المدينة",q:"الكمية",co:"اللون",sz:"المقاس",send:"إرسال الطلب عبر واتساب",mail:"إرسال عبر البريد الإلكتروني",ft:"طلب بسيط · توصيل إلى المنزل",msg:"طلب جديد من هتانة",pr:"المنتج",tot:"المجموع",out:"نفدت الكمية",left:"بقي فقط",pk:"العرض",unit:"بالقطعة",st:"المجموع الفرعي",sh:"التوصيل",fr_:"مجاني",sg:"دليل المقاسات",rev:"آراء زبوناتنا",h_dl:"التوصيل",h_rt:"الإرجاع والاستبدال",h_ab:"من نحن",cdl:"ينتهي العرض بعد",wab:"سؤال؟ راسلينا",ok:"حسنا",
+ e_all:"المرجو ملء جميع الخانات.",e_ph:"رقم الهاتف غير صحيح (مثال : 0612345678).",e_wa:"الطلب عبر واتساب غير متاح حاليا.",ready:"طلبك جاهز",ow:"فتح واتساب والإرسال",om_:"فتح تطبيق البريد",cp:"نسخ الطلب",cpd:"تم نسخ الطلب ✔",cpf:"تعذّر النسخ : حدّدي النص أعلاه.",af:"في واتساب، اضغطي على إرسال لإتمام الطلب. لا يتأكد طلبك إلا بعد إرسال الرسالة.",fb:"إذا لم يفتح التطبيق، أرسلي هذه الرسالة إلى",bk:"تعديل",cls:"إغلاق"}};
+const DEF={fr:{hero:"Mode & élégance",hs:"Des pièces choisies avec soin, livrées chez vous.",dl:"Livraison à domicile. Les frais et les délais vous sont confirmés lors de votre commande."},ar:{hero:"أناقة ورقيّ",hs:"قطع مختارة بعناية، تصلكِ حتى باب المنزل.",dl:"التوصيل إلى المنزل. نؤكد لكِ مصاريف التوصيل والمدة عند إتمام طلبك."}};
+let lang=(navigator.language||'').toLowerCase().indexOf('ar')==0?'ar':'fr',edit=false,canEdit=false,sel={},ed={},rd={},DP=null,dI=0,bk=null,LAST=null,tmr=0;
+const t=k=>T[lang][k],$=s=>document.querySelector(s),X=k=>D.tx[k+'_'+lang]||DEF[lang][k]||'';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col=c=>CL[c]||['#ccc',c],cn=c=>lang=='ar'?col(c)[1]:c,nm=p=>lang=='ar'&&p.ar?p.ar:p.fr,sold=p=>p.stock!=null&&p.stock<=0;
+const logo='<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="22" width="56" height="56" rx="6" transform="rotate(45 50 50)" fill="none" stroke="#C9A66B" stroke-width="3"/><g fill="#F7F1E8"><rect x="39" y="36" width="5.5" height="28"/><rect x="55.5" y="36" width="5.5" height="28"/><rect x="44.5" y="47.3" width="11" height="5.5"/></g></svg>';
+function toast(m){const e=$('#ts');e.textContent=m;e.style.display='block';clearTimeout(tmr);tmr=setTimeout(()=>e.style.display='none',3800)}
+function sl(){lang=lang=='fr'?'ar':'fr';R()}
+function te(){edit=!edit;R()}
+function R(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';document.body.classList.toggle('am',canEdit);
+ const one=D.feat&&D.p.some(x=>x.id==D.feat),L=one?D.p.filter(x=>x.id==D.feat):D.p,cdOn=D.cd&&new Date(D.cd)>new Date();
+ const sec=(id,h,b)=>b?`<section class="tx" id="${id}"><h2>${h}</h2><p>${esc(b).replace(/\n/g,'<br>')}</p></section>`:'';
+ const card=p=>`<div class="card"><div class="ph" onclick="dm(${p.id})">${p.imgs[0]?`<img src="${p.imgs[0]}" alt="${esc(nm(p))}">`:logo}</div><div class="cb"><b onclick="dm(${p.id})" style="cursor:pointer">${esc(nm(p))}</b><span class="pr">${p.old>p.price?`<s>${p.old} DH</s>`:''}${p.price} DH</span>${sold(p)?`<b style="color:#c0392b">${t('out')}</b>`:p.stock!=null&&p.stock<=5?`<small>${t('left')} ${p.stock}</small>`:''}${p.packs.length?`<small>${p.packs.map(k=>esc(k.n)+' '+k.p+' DH').join(' · ')}</small>`:''}<div class="sw">${p.colors.map(c=>`<i title="${esc(cn(c))}" style="background:${col(c)[0]}"></i>`).join('')}</div></div>${edit?`<div class="ed"><button onclick="pm(${p.id})">✎</button><button title="Seul produit" onclick="D.feat=${p.id};R()">⭐</button><button onclick="dq(${p.id})">✕</button></div>`:''}<button class="cta" ${sold(p)?'disabled':''} onclick="om(${p.id})">${t('ord')}</button></div>`;
+ const rvs=D.rv.length||edit?`<section><h2>${t('rev')}</h2><div class="rv">${D.rv.map((r,i)=>`<div class="rc">${r.img?`<img src="${r.img}" alt="">`:''}<div>${r.txt?`“${esc(r.txt)}”<br>`:''}<small>${esc(r.n)}</small>${edit?` <button onclick="D.rv.splice(${i},1);R()">✕</button>`:''}</div></div>`).join('')}</div></section>`:'';
+ $('#app').innerHTML=`<header>${logo}<b>HATANA</b><button class="lg" onclick="sl()">${lang=='fr'?'العربية':'Français'}</button></header>
+ ${cdOn?'<div class="cd" id="cd"></div>':''}
+ <div class="hero"><h1>${esc(X('hero'))}</h1><i></i><p>${esc(X('hs'))}</p><a class="cta" href="#shop">${t('cta')}</a></div>
+ <section id="shop"><h2>${t('shop')}</h2><p class="sub">${t('sub')}</p><div class="grid${one?' one':''}">${L.map(card).join('')}</div></section>
+ ${rvs}${sec('dl',t('h_dl'),X('dl'))}${sec('rt',t('h_rt'),X('rt'))}${sec('ab',t('h_ab'),X('ab'))}
+ <footer>${t('ft')}<br><a href="https://instagram.com/${esc(D.ig)}" target="_blank" rel="noopener">@${esc(D.ig)}</a></footer>
+ ${D.wa!=WA0?`<a class="wf" href="https://wa.me/${D.wa}?text=${encodeURIComponent(t('wab'))}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>`:''}
+ ${canEdit?`<div class="adm">${D.wa==WA0?'<small style="background:#fff;color:#b3261e;padding:6px 10px;border-radius:12px">⚠ Ajoute ton numéro WhatsApp : ✎ Modifier puis ⚙ Réglages</small>':''}<button onclick="te()">${edit?'👁 Aperçu':'✎ Modifier'}</button>${edit?'<button onclick="pm(0)">+ Produit</button><button onclick="rd={};RV()">+ Avis</button><button onclick="TX()">✎ Textes</button><button onclick="ST()">⚙ Réglages</button>':''}${(edit||D.feat)?'<button style="background:#1e8e3e" onclick="D.feat=0;R()">🟢 Tout afficher</button>':''}${edit?'<button style="background:#b3261e" onclick="pub()">Publier</button>':''}</div>`:''}`;
+ tick();
+}
+function tick(){const e=$('#cd');if(!e)return;const ms=new Date(D.cd)-new Date();if(ms<=0){R();return}const s=Math.floor(ms/1000),q=n=>String(n).padStart(2,'0');e.textContent=(X('cdt')||t('cdl'))+'  '+q(Math.floor(s/86400))+' : '+q(Math.floor(s%86400/3600))+' : '+q(Math.floor(s%3600/60))+' : '+q(s%60)}
+setInterval(tick,1000);
+function ch(arr,key,names,on){return `<div class="ch">${arr.map(v=>`<span class="${names?'cs ':''}${on(v)?'on':''}" onclick="tg('${key}','${v}')">${names?`<i style="background:${col(v)[0]}"></i>`:''}${esc(names?cn(v):v)}</span>`).join('')}</div>`}
+function ff(){return Object.fromEntries(['n','ph','ad','ct','q'].map(i=>[i,($('#f_'+i)||{}).value]))}
+function tg(k,v){if(k=='c'||k=='s'||k=='k'){sel[k]=k=='k'?(v===''?null:+v):v;OF(ff())}else{const a=ed[k];a.includes(v)?a.splice(a.indexOf(v),1):a.push(v);PF()}}
+const open_=m=>{$('#m').className='o';$('#m').innerHTML=m};
+function cl(){$('#m').className='';$('#m').innerHTML=''}
+const XB=`<button class="x" aria-label="×" onclick="cl()">×</button>`;
+$('#m').addEventListener('click',e=>{if(e.target.id=='m')cl()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')cl()});
+function dm(id){DP=D.p.find(x=>x.id==id);dI=0;DV()}
+function DV(){const p=DP,im=p.imgs,d=lang=='ar'?p.desc_ar:p.desc_fr;open_(`<div class="box">${XB}${im.length?`<img class="big" src="${im[dI]}" alt="${esc(nm(p))}">${im.length>1?`<div class="th">${im.map((u,i)=>`<img src="${u}" alt="" class="${i==dI?'on':''}" onclick="dI=${i};DV()">`).join('')}</div>`:''}`:''}<h2>${esc(nm(p))}</h2><div class="pr">${p.old>p.price?`<s>${p.old} DH</s>`:''}${p.price} DH</div>${d?`<p style="line-height:1.8">${esc(d).replace(/\n/g,'<br>')}</p>`:''}<div class="sw">${p.colors.map(c=>`<i title="${esc(cn(c))}" style="background:${col(c)[0]}"></i>`).join('')}</div>${X('sg')?`<button class="lk" onclick="SG(DV)">${t('sg')}</button>`:''}<button class="cta w" ${sold(p)?'disabled':''} onclick="om(${p.id})">${t('ord')}</button></div>`)}
+function SG(fn){bk=fn;open_(`<div class="box">${XB}<h2>${t('sg')}</h2><p style="line-height:1.9">${esc(X('sg')).replace(/\n/g,'<br>')}</p><button class="cta w" onclick="bk()">${t('ok')}</button></div>`)}
+function om(id){const p=D.p.find(x=>x.id==id);sel={p,c:p.colors[0]||'',s:p.sizes[0]||'',k:null};OF()}
+const up1=p=>sel.k!=null&&p.packs[sel.k]?p.packs[sel.k].p:p.price;
+function calc(){const p=sel.p,qi=$('#f_q'),mx=p.stock!=null?Math.max(1,p.stock):99,q=Math.max(1,Math.min(Math.floor(+(qi&&qi.value)||1),mx)),sub=q*up1(p),fee=D.ship.free>0&&sub>=D.ship.free?0:(+D.ship.fee||0);return{q,sub,fee,tot:sub+fee}}
+function us(){const c=calc(),qi=$('#f_q');if(qi&&qi.value!==''&&+qi.value!==c.q)qi.value=c.q;$('#sum').innerHTML=`${t('st')} : ${c.sub} DH<br>${D.ship.fee>0?`${t('sh')} : ${c.fee?c.fee+' DH':t('fr_')}<br>`:''}<b>${t('tot')} : ${c.tot} DH</b>`}
+function OF(f={}){const p=sel.p;open_(`<div class="box">${XB}<h2>${esc(nm(p))}</h2>
+ ${p.colors.length?`<label>${t('co')}</label>${ch(p.colors,'c',1,v=>v==sel.c)}`:''}${p.sizes.length?`<label>${t('sz')}</label>${ch(p.sizes,'s',0,v=>v==sel.s)}${X('sg')?`<button class="lk" onclick="SG((f=>()=>OF(f))(ff()))">${t('sg')}</button>`:''}`:''}
+ ${p.packs.length?`<label>${t('pk')}</label><div class="ch"><span class="${sel.k==null?'on':''}" onclick="tg('k','')">${t('unit')} · ${p.price} DH</span>${p.packs.map((k,i)=>`<span class="${sel.k===i?'on':''}" onclick="tg('k','${i}')">${esc(k.n)} · ${k.p} DH</span>`).join('')}</div>`:''}
+ <label>${t('name')}</label><input id="f_n" autocomplete="name" value="${esc(f.n)}"><label>${t('ph')}</label><input id="f_ph" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(f.ph)}"><label>${t('ad')}</label><input id="f_ad" autocomplete="street-address" value="${esc(f.ad)}">
+ <div class="row"><div><label>${t('ct')}</label><input id="f_ct" autocomplete="address-level2" value="${esc(f.ct)}"></div><div><label>${t('q')}</label><input id="f_q" type="number" inputmode="numeric" min="1" max="${p.stock!=null?p.stock:99}" value="${esc(f.q||1)}" oninput="us()"></div></div>
+ <div class="sm" id="sum"></div><div class="er" id="er" role="alert"></div>
+ <button class="cta w" onclick="go('w')">${t('send')}</button>${D.em?`<button class="cta w ghost" onclick="go('e')">${t('mail')}</button>`:''}</div>`);us()}
+const okPh=s=>/^(?:\+?212|0)[5-7]\d{8}$/.test(s.replace(/[\s.\-()]/g,''));
+function er(m){const e=$('#er');if(e)e.textContent=m}
+function go(k){
+ const v=i=>($('#f_'+i)||{value:''}).value.trim();
+ if(k!='e'&&D.wa==WA0)return er(t('e_wa'));
+ if(!v('n')||!v('ph')||!v('ad')||!v('ct'))return er(t('e_all'));
+ if(!okPh(v('ph')))return er(t('e_ph'));
+ const p=sel.p,c=calc(),pk=sel.k!=null?' – '+p.packs[sel.k].n:'',
+ m=`${t('msg')}\n${t('pr')}: ${nm(p)}${pk}\n`+(sel.c?`${t('co')}: ${cn(sel.c)}\n`:'')+(sel.s?`${t('sz')}: ${sel.s}\n`:'')+`${t('q')}: ${c.q}\n${t('st')}: ${c.sub} DH\n`+(D.ship.fee>0?`${t('sh')}: ${c.fee?c.fee+' DH':t('fr_')}\n`:'')+`${t('tot')}: ${c.tot} DH\n${t('name')}: ${v('n')}\n${t('ph')}: ${v('ph')}\n${t('ad')}: ${v('ad')}, ${v('ct')}`;
+ const d=new Date(),pad=n=>String(n).padStart(2,'0'),dt=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(),no='HT'+pad(d.getDate())+pad(d.getMonth()+1)+'-'+pad(d.getHours())+pad(d.getMinutes()),
+ ln=[no,dt,v('n'),v('ph'),v('ad'),v('ct'),p.fr+pk,sel.c||'-',sel.s||'-',c.q].join(' | '),full=m+'\n\n'+no+' · '+dt+'\nExcel :\n'+ln,
+ u=k=='e'?'mailto:'+D.em+'?subject='+encodeURIComponent(t('msg')+' '+no)+'&body='+encodeURIComponent(full):'https://wa.me/'+D.wa+'?text='+encodeURIComponent(full);
+ LAST={full,u,k,m:m+'\n'+no+' · '+dt,f:ff()};RD()}
+function RD(){const L=LAST,dest=L.k=='e'?D.em:'+'+D.wa;
+ open_(`<div class="box">${XB}<h2>${t('ready')}</h2><div class="msg">${esc(L.m).replace(/\n/g,'<br>')}</div>
+ <a class="cta w ${L.k=='e'?'':'wa'}" href="${esc(L.u)}" target="_blank" rel="noopener">${L.k=='e'?t('om_'):t('ow')}</a>
+ <p class="nt">${t('af')}</p><p class="nt">${t('fb')} <bdi dir="ltr"><b>${esc(dest)}</b></bdi></p>
+ <button class="cta w ghost" onclick="cp()">${t('cp')}</button><button class="lk" onclick="OF(LAST.f)">← ${t('bk')}</button></div>`)}
+function cp(){try{navigator.clipboard.writeText(LAST.full).then(()=>toast(t('cpd')),()=>toast(t('cpf')))}catch(e){toast(t('cpf'))}}
+/* ---------- admin ---------- */
+const B='class="cta w"';
+function pm(id){ed=id?JSON.parse(JSON.stringify(D.p.find(x=>x.id==id))):{id:0,fr:'',ar:'',price:0,old:0,colors:[],sizes:[],imgs:[],stock:null,packs:[],desc_fr:'',desc_ar:''};PF()}
+function PF(){open_(`<div class="box">${XB}<h2>Produit</h2>
+ <label>Nom (FR)</label><input value="${esc(ed.fr)}" oninput="ed.fr=this.value"><label>Nom (AR)</label><input dir="rtl" value="${esc(ed.ar)}" oninput="ed.ar=this.value">
+ <div class="row"><div><label>Prix (DH)</label><input type="number" value="${ed.price||''}" oninput="ed.price=+this.value||0"></div><div><label>Ancien prix barré (facultatif)</label><input type="number" value="${ed.old||''}" oninput="ed.old=+this.value||0"></div></div>
+ <label>Stock (vide = illimité)</label><input type="number" value="${ed.stock==null?'':ed.stock}" oninput="ed.stock=this.value===''?null:+this.value">
+ <label>Packs (ex : Pack 2:449, Pack 3:599)</label><input value="${esc((ed.packs||[]).map(k=>k.n+':'+k.p).join(', '))}" oninput="ed.packs=this.value.split(',').map(s=>s.split(':')).filter(a=>a[1]&&+a[1]>0).map(a=>({n:a[0].trim(),p:+a[1]}))">
+ <label>Description (FR)</label><textarea oninput="ed.desc_fr=this.value">${esc(ed.desc_fr)}</textarea><label>Description (AR)</label><textarea dir="rtl" oninput="ed.desc_ar=this.value">${esc(ed.desc_ar)}</textarea>
+ <label>Couleurs</label>${ch(Object.keys(CL),'colors',1,v=>ed.colors.includes(v))}<label>Tailles</label>${ch(SZ,'sizes',0,v=>ed.sizes.includes(v))}
+ <label>Photos (touche une photo = couverture)</label><input type="file" accept="image/*" multiple onchange="up(this.files)"><div class="th">${ed.imgs.map((u,i)=>`<span class="tw"><img src="${u}" alt="" class="${i==0?'on':''}" onclick="ed.imgs.unshift(ed.imgs.splice(${i},1)[0]);PF()"><b onclick="ed.imgs.splice(${i},1);PF()">✕</b></span>`).join('')}</div>
+ <div class="er" id="er" role="alert"></div><button ${B} onclick="sv()">OK</button></div>`)}
+function shrink(f){return new Promise(res=>{try{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b||f)},'image/jpeg',.84)};im.onerror=()=>res(f);im.src=u}catch(e){res(f)}})}
+async function upl(f){const a=await claude.use('assets');if(!a){toast('Upload indisponible');return null}try{return (await a.upload(await shrink(f))).url}catch(e){toast('Erreur upload, réessaie');return null}}
+async function up(fs){toast('Envoi des photos…');for(const f of fs){const u=await upl(f);if(u)ed.imgs.push(u)}$('#ts').style.display='none';PF()}
+function sv(){if(!ed.fr.trim()){er('Ajoute le nom du produit (FR).');return}if(!(ed.price>0)){er('Ajoute le prix (plus grand que 0).');return}ed.fr=ed.fr.trim();if(!ed.id){ed.id=Date.now();D.p.push(ed)}else D.p[D.p.findIndex(x=>x.id==ed.id)]=ed;cl();R()}
+function dq(id){const p=D.p.find(x=>x.id==id);open_(`<div class="box" style="text-align:center"><h2>Supprimer « ${esc(p.fr)} » ?</h2><button class="cta w" style="background:#b3261e;color:#fff" onclick="rm(${id})">Supprimer</button><button class="cta w ghost" onclick="cl()">Annuler</button></div>`)}
+function rm(id){D.p=D.p.filter(x=>x.id!=id);if(D.feat==id)D.feat=0;cl();R()}
+function RV(){open_(`<div class="box">${XB}<h2>Avis client</h2><label>Prénom / nom</label><input value="${esc(rd.n)}" oninput="rd.n=this.value"><label>Texte (facultatif)</label><textarea oninput="rd.txt=this.value">${esc(rd.txt)}</textarea><label>Capture d’écran / photo (facultatif)</label><input type="file" accept="image/*" onchange="rup(this.files[0])">${rd.img?`<img src="${rd.img}" alt="" style="width:90px;margin-top:8px;border-radius:8px">`:''}<div class="er" id="er" role="alert"></div><button ${B} onclick="rs()">OK</button></div>`)}
+function rs(){if(!(rd.n||'').trim()){er('Ajoute un prénom ou un nom.');return}if(!(rd.txt||'').trim()&&!rd.img){er('Ajoute un texte ou une photo.');return}D.rv.push(rd);rd={};cl();R()}
+async function rup(f){if(!f)return;toast('Envoi de la photo…');const u=await upl(f);$('#ts').style.display='none';if(u){rd.img=u;RV()}}
+function ST(){open_(`<div class="box">${XB}<h2>Réglages</h2>
+ <label>Numéro WhatsApp (ex : 212661234567)</label><input inputmode="numeric" value="${esc(D.wa)}" oninput="D.wa=this.value.replace(/[^0-9]/g,'')">
+ <label>Email pour recevoir les commandes (facultatif)</label><input type="email" value="${esc(D.em)}" oninput="D.em=this.value.trim()">
+ <label>Instagram (sans @)</label><input value="${esc(D.ig)}" oninput="D.ig=this.value.trim().replace('@','')">
+ <div class="row"><div><label>Frais de livraison (DH)</label><input type="number" value="${D.ship.fee||''}" oninput="D.ship.fee=+this.value||0"></div><div><label>Gratuite à partir de (DH)</label><input type="number" value="${D.ship.free||''}" oninput="D.ship.free=+this.value||0"></div></div>
+ <label>Fin de l’offre (compte à rebours, facultatif)</label><input type="datetime-local" value="${esc(D.cd)}" oninput="D.cd=this.value">
+ <button ${B} onclick="cl();R()">OK</button></div>`)}
+const TK=[['hero','Titre principal'],['hs','Sous-titre'],['dl','Livraison'],['rt','Retours / échanges'],['ab','À propos de Hatana'],['sg','Guide des tailles'],['cdt','Texte du compte à rebours']];
+function TX(){open_(`<div class="box">${XB}<h2>Textes du site</h2>${TK.map(([k,l])=>['fr','ar'].map(g=>`<label>${l} (${g.toUpperCase()})</label><textarea ${g=='ar'?'dir="rtl"':''} oninput="D.tx['${k}_${g}']=this.value">${esc(D.tx[k+'_'+g]||DEF[g][k]||'')}</textarea>`).join('')).join('')}<button ${B} onclick="cl();R()">OK</button></div>`)}
+async function pub(){const a=await claude.use('artifact');if(!a){toast('Publication indisponible');return}
+ const c=document.documentElement.cloneNode(true);c.setAttribute('lang','fr');c.setAttribute('dir','ltr');c.querySelector('body').removeAttribute('class');c.querySelector('#app').innerHTML='';c.querySelector('#m').innerHTML='';c.querySelector('#m').className='';c.querySelector('#ts').innerHTML='';c.querySelector('#ts').removeAttribute('style');
+ c.querySelector('#d').textContent=JSON.stringify(D).replace(/</g,'\\u003c');
+ toast('Publication en cours…');
+ try{await a.publish('<!DOCTYPE html>'+c.outerHTML)}catch(e){toast('Erreur de publication, réessaie')}}
+R();
+(async()=>{try{const u=await claude.use('user');if(u&&(u.canEdit()||u.isOwner())){canEdit=true;R()}}catch(e){}})();
+</script>
+</body>
+</html>
