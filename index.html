@@ -141,7 +141,7 @@ function R(){
  <div style="text-align:center;padding:0 18px 10px"><a class="cta ghost" href="https://instagram.com/${esc(D.ig)}" target="_blank" rel="noopener">${t('igb').replace('@hatana','@'+esc(D.ig))}</a></div>
  ${rvs}${sec('dl',t('h_dl'),X('dl'))}${sec('fq',t('h_fq'),X('fq'))}${sec('rt',t('h_rt'),X('rt'))}${sec('ab',t('h_ab'),X('ab'))}
  <footer>${t('ft')}<br><a href="https://instagram.com/${esc(D.ig)}" target="_blank" rel="noopener">@${esc(D.ig)}</a></footer>
- ${D.wa!=WA0?`<a class="wf" href="https://wa.me/${D.wa}?text=${encodeURIComponent(t('wab'))}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>`:''}
+
  ${canEdit?`<div class="adm">${D.wa==WA0?'<small style="background:#fff;color:#b3261e;padding:6px 10px;border-radius:12px">⚠ Ajoute ton numéro WhatsApp : ✎ Modifier puis ⚙ Réglages</small>':''}<button onclick="te()">${edit?'👁 Aperçu':'✎ Modifier'}</button>${edit?'<button onclick="pm(0)">+ Produit</button><button onclick="rd={};RV()">+ Avis</button><button onclick="TX()">✎ Textes</button><button onclick="ST()">⚙ Réglages</button>':''}${(edit||D.feat)?'<button style="background:#1e8e3e" onclick="D.feat=0;R()">🟢 Tout afficher</button>':''}${edit?'<button style="background:#b3261e" onclick="pub()">Publier</button>':''}</div>`:''}`;
  rv();tick();
 }
