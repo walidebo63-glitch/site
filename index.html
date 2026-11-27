@@ -254,7 +254,7 @@ const shOk=()=>!canEdit&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exe
 async function ship(ln,n,no){
  if(!shOk()){RD();return}
  open_(`<div class="box"><h2>${t('sng')}</h2></div>`);
- try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(D.sh,{method:'POST',headers:{'Content-Type':'text/plain'},body:ln,signal:ac.signal});clearTimeout(tm);if((await r.text()).trim()=='ok'){DN(n,no);return}}catch(e){}
+ try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);await fetch(D.sh,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:ln,signal:ac.signal});clearTimeout(tm);DN(n,no);return}catch(e){}
  RD()}
 function DN(n,no){const sm=LAST.m.split('\n').slice(1,-1).join('\n');open_(`<div class="box">${XB}<h2>${t('thx')}</h2><p class="nt" style="margin:4px 0 12px"><b>${t('cf')}</b> · ${t('no')} ${esc(no)}</p><p style="line-height:1.8">${t('hi')} ${esc(n)},<br>${esc(t('thx2')).replace(/\n/g,'<br>')}</p><div class="msg">${esc(sm).replace(/\n/g,'<br>')}</div><a class="cta w wa" href="https://wa.me/${D.wa}" target="_blank" rel="noopener">${t('qst')}</a><button class="cta w ghost" onclick="cl()">${t('ok')}</button></div>`)}
 function cpl(id){const u=location.origin+location.pathname+'#p='+id;try{navigator.clipboard.writeText(u).then(()=>toast('Lien copié : '+u),()=>toast(u))}catch(e){toast(u)}}
