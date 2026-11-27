@@ -78,6 +78,16 @@ s{opacity:.55;margin-inline-end:6px;font-weight:400}
 #ts{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));background:#2B1017;color:#fff;padding:10px 18px;border-radius:22px;z-index:30;display:none;max-width:90%;text-align:center;box-shadow:0 2px 12px #0006}
 
 .fq details{max-width:720px;margin:10px auto 0;background:var(--card);border-radius:14px;padding:0 16px;box-shadow:0 2px 10px #0001}.fq summary{cursor:pointer;padding:14px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}.fq summary::after{content:'+';color:var(--gd);font-size:24px;line-height:1}.fq details[open] summary::after{content:'–'}.fq summary::-webkit-details-marker{display:none}.fq details p{margin:0 0 14px;line-height:1.8;text-align:start;max-width:none}
+
+.dn{position:relative;text-align:center}.dn h2{font-size:25px;margin:0 0 8px}.dn .x{position:absolute;top:12px;right:14px;float:none}[dir=rtl] .dn .x{right:auto;left:14px}
+.ck{width:84px;height:84px;margin:8px auto 10px;animation:pop .5s .05s both}.ck svg{width:100%;height:100%}.ck circle,.ck path{fill:none;stroke:var(--gd);stroke-linecap:round;stroke-linejoin:round}
+.ck circle{stroke-width:2.5;stroke-dasharray:151;stroke-dashoffset:151;animation:dr .7s .1s forwards}.ck path{stroke-width:3.5;stroke-dasharray:40;stroke-dashoffset:40;animation:dr .5s .7s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.tk{display:inline-block;background:#C9A66B22;color:var(--br);border:1px dashed var(--gd);border-radius:20px;padding:4px 14px;font-size:13px;font-weight:700;margin:2px 0 14px}@media (prefers-color-scheme:dark){.tk{color:var(--gd)}}
+.rcp{background:var(--bg);border-radius:14px;padding:4px 14px;margin:16px 0 4px;text-align:start}.rcp div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #8884;font-size:14px}.rcp div:last-child{border:0}.rcp span{color:var(--mu)}.rcp b{text-align:end}
+.cfs{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:18px 18px 0 0}.cfs span{position:absolute;top:-14px;width:8px;height:14px;opacity:0;border-radius:2px;animation:cfl 2s ease-out forwards}
+@keyframes cfl{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:520px}}
+.spn{width:46px;height:46px;margin:22px auto 12px;border:3px solid #8883;border-top-color:var(--gd);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 /* animations (légères, désactivées si 'réduire les animations') */
 @keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes ln{from{width:0}to{width:70px}}
@@ -101,7 +111,7 @@ s{opacity:.55;margin-inline-end:6px;font-weight:400}
 .sw i{transition:transform .2s}.sw i:hover{transform:scale(1.3)}
 #m.o{animation:fi .25s}#m.o .box{animation:up .35s cubic-bezier(.2,.8,.2,1)}
 .wf{animation:pu 2.6s infinite}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rl{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ck circle,.ck path{stroke-dashoffset:0!important}.cfs{display:none}*,*::before,*::after{animation:none!important;transition:none!important}.js .rl{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -255,10 +265,15 @@ function trk(e){try{if(window.fbq&&!canEdit)fbq('track',e)}catch(x){}}
 const shOk=()=>!canEdit&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(D.sh||'');
 async function ship(ln,n,no){
  if(!shOk()){RD();return}
- open_(`<div class="box"><h2>${t('sng')}</h2></div>`);
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
+ open_(`<div class="box dn"><div class="spn"></div><p style="margin:0 0 18px">${t('sng')}</p></div>`);
  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);await fetch(D.sh,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:ln,signal:ac.signal});clearTimeout(tm);DN(n,no);return}catch(e){}
  RD()}
-function DN(n,no){const sm=LAST.m.split('\n').slice(1,-1).join('\n');open_(`<div class="box">${XB}<h2>${t('thx')}</h2><p class="nt" style="margin:4px 0 12px"><b>${t('cf')}</b> · ${t('no')} ${esc(no)}</p><p style="line-height:1.8">${t('hi')} ${esc(n)},<br>${esc(t('thx2')).replace(/\n/g,'<br>')}</p><div class="msg">${esc(sm).replace(/\n/g,'<br>')}</div><button class="cta w" onclick="cl()">${t('ok')}</button></div>`)}
+let AC;
+function chime(){try{if(!AC)return;AC.resume&&AC.resume();const t0=AC.currentTime;[[659.25,0],[880,.15],[1318.5,.3]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.15,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+1);o.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+1.1)})}catch(e){}}
+function DN(n,no){const rows=LAST.m.split('\n').slice(1,-1).filter(Boolean).map(l=>{const k=l.indexOf(':');return k<0?'':`<div><span>${esc(l.slice(0,k))}</span><b>${esc(l.slice(k+1).trim())}</b></div>`}).join('');
+ const cf=Array.from({length:30},(_,i)=>`<span style="left:${Math.random()*100}%;background:${['#C9A66B','#5E1F2E','#E8D3A8','#8b3a4d'][i%4]};animation-delay:${(Math.random()*.5).toFixed(2)}s;transform:rotate(${Math.random()*180|0}deg)"></span>`).join('');
+ open_(`<div class="box dn">${XB}<div class="ck"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg></div><h2>${t('thx')}</h2><span class="tk">${t('cf')} · ${t('no')} ${esc(no)}</span><p style="line-height:1.9;margin:0">${t('hi')} <b>${esc(n)}</b>,<br>${esc(t('thx2')).replace(/\n/g,'<br>')}</p><div class="rcp">${rows}</div><button class="cta w" onclick="cl()">${t('ok')}</button><div class="cfs">${cf}</div></div>`);chime()}
 function cpl(id){const u=location.origin+location.pathname+'#p='+id;try{navigator.clipboard.writeText(u).then(()=>toast('Lien copié : '+u),()=>toast(u))}catch(e){toast(u)}}
 function deep(){const m=/^#p=(\d+)$/.exec(location.hash);if(m&&D.p.some(x=>x.id==+m[1]))dm(+m[1])}
 function chkAdmin(){px();if(location.hash=='#admin'){if(TKN()){canEdit=true;R()}else TK()}}
