@@ -9,7 +9,7 @@
 <meta property="og:title" content="Hatana – Mode & élégance">
 <meta property="og:description" content="Mode et accessoires pour femmes, livrés à domicile.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://walidebo63-glitch.github.io/site/logo.png">
+<meta property="og:image" content="https://hatana.store/logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%235E1F2E'/%3E%3Crect x='30' y='30' width='40' height='40' rx='4' transform='rotate(45 50 50)' fill='none' stroke='%23C9A66B' stroke-width='3'/%3E%3Cpath d='M41 38v24M59 38v24M41 50h18' stroke='%23F7F1E8' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,6 +88,7 @@ s{opacity:.55;margin-inline-end:6px;font-weight:400}
 .cfs{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:18px 18px 0 0}.cfs span{position:absolute;top:-14px;width:8px;height:14px;opacity:0;border-radius:2px;animation:cfl 2s ease-out forwards}
 @keyframes cfl{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:520px}}
 .spn{width:46px;height:46px;margin:22px auto 12px;border:3px solid #8883;border-top-color:var(--gd);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.tb .lk{background:var(--bg);text-decoration:none;padding:10px 14px;border-radius:10px;color:inherit}.box.wd{width:min(900px,100%)}.adt{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}.adt span{padding:9px 16px;border-radius:12px;cursor:pointer;font-weight:600;font-size:14px;background:var(--bg)}.adt span.on{background:var(--br);color:#fff}.bd{background:#d98e04;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;font-style:normal}.sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.sts div{background:var(--bg);border-radius:12px;padding:12px}.sts small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}.sts b{font-size:22px}.tb{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.tb input{flex:1;min-width:160px;padding:10px;margin:0}.oh{display:flex;justify-content:space-between;align-items:center;gap:8px}.tg{color:#fff;border-radius:8px;padding:2px 9px;font-size:12px;margin-left:6px}
 .oc{background:var(--bg);border-radius:12px;padding:12px;margin:10px 0;font-size:14px;line-height:1.9}.oc select{margin-top:6px;padding:8px}.oc a{color:var(--br)}@media (prefers-color-scheme:dark){.oc a{color:var(--gd)}}
 /* animations (légères, désactivées si 'réduire les animations') */
 @keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -195,7 +196,7 @@ function go(k){
  const p=sel.p,c=calc(),pk=sel.k!=null?' – '+p.packs[sel.k].n:'',
  m=`${t('msg')}\n${t('pr')}: ${nm(p)}${pk}\n`+(sel.c?`${t('co')}: ${cn(sel.c)}\n`:'')+(sel.s?`${t('sz')}: ${sel.s}\n`:'')+`${t('q')}: ${c.q}\n${t('st')}: ${c.sub} DH\n`+(D.ship.fee>0?`${t('sh')}: ${c.fee?c.fee+' DH':t('fr_')}\n`:'')+`${t('tot')}: ${c.tot} DH\n${t('name')}: ${v('n')}\n${t('ph')}: ${v('ph')}\n${t('ad')}: ${v('ad')}, ${v('ct')}`;
  const d=new Date(),pad=n=>String(n).padStart(2,'0'),dt=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(),no='HT'+pad(d.getDate())+pad(d.getMonth()+1)+'-'+pad(d.getHours())+pad(d.getMinutes()),
- ln=[no,dt,v('n'),v('ph'),v('ad'),v('ct'),p.fr+pk,sel.c||'-',sel.s||'-',c.q].join(' | '),full=m+'\n\n'+no+' · '+dt+'\nExcel :\n'+ln,
+ ln=[no,dt,v('n'),v('ph'),v('ad'),v('ct'),p.fr+pk+' · '+c.tot+' DH',sel.c||'-',sel.s||'-',c.q].join(' | '),full=m+'\n\n'+no+' · '+dt+'\nExcel :\n'+ln,
  u=k=='e'?'mailto:'+D.em+'?subject='+encodeURIComponent(t('msg')+' '+no)+'&body='+encodeURIComponent(full):'https://wa.me/'+D.wa+'?text='+encodeURIComponent(full);
  LAST={full,u,k,m:m+'\n'+no+' · '+dt,f:ff()};trk('Lead');ship(ln,v('n'),no)}
 function RD(){const L=LAST,dest=L.k=='e'?D.em:'+'+D.wa;
@@ -224,7 +225,7 @@ function sv(){if(!ed.fr.trim()){er('Ajoute le nom du produit (FR).');return}if(!
 function dq(id){const p=D.p.find(x=>x.id==id);open_(`<div class="box" style="text-align:center"><h2>Supprimer « ${esc(p.fr)} » ?</h2><button class="cta w" style="background:#b3261e;color:#fff" onclick="rm(${id})">Supprimer</button><button class="cta w ghost" onclick="cl()">Annuler</button></div>`)}
 function rm(id){D.p=D.p.filter(x=>x.id!=id);if(D.feat==id)D.feat=0;cl();R()}
 function RV(){open_(`<div class="box">${XB}<h2>Avis client</h2><label>Prénom / nom</label><input value="${esc(rd.n)}" oninput="rd.n=this.value"><label>Texte (facultatif)</label><textarea oninput="rd.txt=this.value">${esc(rd.txt)}</textarea><label>Capture d’écran / photo (facultatif)</label><input type="file" accept="image/*" onchange="rup(this.files[0])">${rd.img?`<img src="${S(rd.img)}" alt="" style="width:90px;margin-top:8px;border-radius:8px">`:''}<div class="er" id="er" role="alert"></div><button ${B} onclick="rs()">OK</button></div>`)}
-function rs(){if(!(rd.n||'').trim()){er('Ajoute un prénom ou un nom.');return}if(!(rd.txt||'').trim()&&!rd.img){er('Ajoute un texte ou une photo.');return}D.rv.push(rd);rd={};cl();R()}
+function rs(){if(!(rd.n||'').trim()){er('Ajoute un prénom ou un nom.');return}if(!(rd.txt||'').trim()&&!rd.img){er('Ajoute un texte ou une photo.');return}D.rv.push(rd);rd={};cl();R();if(canEdit&&ADT=='rv'&&ORD)ORV()}
 async function rup(f){if(!f)return;toast('Préparation de la photo…');const u=await upl(f);$('#ts').style.display='none';if(u){rd.img=u;RV()}}
 function ST(){open_(`<div class="box">${XB}<h2>Réglages</h2>
  <label>Numéro WhatsApp (ex : 212661234567)</label><input inputmode="numeric" value="${esc(D.wa)}" oninput="D.wa=this.value.replace(/[^0-9]/g,'')">
@@ -286,8 +287,39 @@ async function orLoad(silent){try{const d=await orCall('&a=ls');if(!d||!d.ok)thr
 function OR(bad){if(!OK()||bad){open_(`<div class="box">${XB}<h2>Commandes</h2><p class="nt">${bad?'Code incorrect ou absent. ':''}Colle ton code d’accès aux commandes (une seule fois sur cet appareil).</p><label>Code d’accès</label><input id="ok_" type="password" autocomplete="off"><button class="cta w" onclick="try{localStorage.setItem('hatana_ok',$('#ok_').value.trim())}catch(e){};cl();orLoad()">Valider</button></div>`);return}
  if(ORD)ORV();else{open_(`<div class="box dn"><div class="spn"></div><p>Chargement…</p></div>`);orLoad()}}
 const wal=p=>{p=String(p).replace(/\D/g,'');return p.startsWith('0')?'212'+p.slice(1):p};
-function ORV(){const all=(ORD||[]).slice().reverse(),L=ORF=='all'?all:all.filter(x=>x.st==ORF),c=s=>all.filter(x=>x.st==s).length;
- open_(`<div class="box">${XB}<h2>Commandes (${all.length})</h2><div class="ch" style="margin-bottom:8px"><span class="${ORF=='all'?'on':''}" onclick="ORF='all';ORV()">Toutes ${all.length}</span>${ST_.map(s=>`<span class="${ORF==s?'on':''}" onclick="ORF='${s}';ORV()">${s} ${c(s)}</span>`).join('')}</div><button class="lk" onclick="ORD=null;ORL=0;OR()">↻ Actualiser</button>${L.length?L.map(x=>`<div class="oc" style="border-left:4px solid ${STC[x.st]||'#999'}"><b>${esc(x.n)}</b> · <small>${esc(x.dt)} · ${esc(x.no)}</small><br>📞 <a href="tel:${esc(String(x.ph).replace(/\s/g,''))}">${esc(x.ph)}</a> · <a href="https://wa.me/${wal(x.ph)}" target="_blank" rel="noopener">WhatsApp</a><br>📍 ${esc(x.ad)}, ${esc(x.ct)}<br>🛍 ${esc(x.p)} · ${esc(x.c)} · ${esc(x.sz)} · ×${esc(x.q)}<br><select onchange="orSet(${x.r},'${esc(x.no)}',this.value)">${ST_.map(s=>`<option ${s==x.st?'selected':''}>${s}</option>`).join('')}</select></div>`).join(''):'<p class="nt">Aucune commande ici.</p>'}</div>`)}
+let ADT='or',ADQ='';
+const tdS=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()},
+pNm=x=>String(x.p).replace(/\s·\s\d+\s*DH$/,''),
+oTot=x=>{const m=/\s·\s(\d+)\s*DH$/.exec(x.p);if(m)return+m[1];const b=pNm(x),pr=D.p.find(y=>b.indexOf(y.fr)==0);return pr?(+pr.price||0)*(+x.q||1):0},
+dh=n=>n.toLocaleString('fr-FR')+' DH',
+nrm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function csvDl(name,rows){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',b=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'-'+tdS().replace(/\//g,'-')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function orX(){csvDl('commandes-hatana',[['N°','Date','Nom','Téléphone','Adresse','Ville','Produit','Couleur','Taille','Quantité','Total DH','Statut']].concat((ORD||[]).map(x=>[x.no,x.dt,x.n,x.ph,x.ad,x.ct,pNm(x),x.c,x.sz,x.q,oTot(x),x.st])))}
+function clients(){const m={};(ORD||[]).forEach(x=>{const k=wal(x.ph)||x.n,c=m[k]||(m[k]={n:x.n,ph:x.ph,ct:x.ct,ad:x.ad,k:k,nb:0,tot:0,liv:0,last:x.dt,ret:0});c.nb++;c.tot+=x.st=='Annulée'||x.st=='Retour'?0:oTot(x);if(x.st=='Livrée')c.liv+=oTot(x);if(x.st=='Retour')c.ret++;c.n=x.n;c.last=x.dt;c.ct=x.ct;c.ad=x.ad});return Object.values(m).sort((a,b)=>b.nb-a.nb||b.tot-a.tot)}
+function cX(){csvDl('clients-hatana',[['Nom','Téléphone','Ville','Adresse','Commandes','Total DH','Livré DH','Dernière commande']].concat(clients().map(c=>[c.n,c.ph,c.ct,c.ad,c.nb,c.tot,c.liv,c.last])))}
+const ADS=(s)=>{ADQ=s;ORV(1)};
+function ORV(keep){const all=(ORD||[]).slice().reverse(),c=s=>all.filter(x=>x.st==s).length,q=nrm(ADQ),td=tdS(),
+ tabs=`<div class="adt">${[['or','📋 Commandes'+(c('Nouvelle')?' <i class="bd">'+c('Nouvelle')+'</i>':'')],['cl','👥 Clients'],['rv','⭐ Avis']].map(a=>`<span class="${ADT==a[0]?'on':''}" onclick="ADT='${a[0]}';ADQ='';ORV()">${a[1]}</span>`).join('')}</div>`;
+ let body='';
+ if(ADT=='or'){
+  const L=all.filter(x=>(ORF=='all'||x.st==ORF)&&(!q||nrm([x.n,x.ph,x.no,x.ct,pNm(x)].join(' ')).includes(q))),
+  ca=all.filter(x=>x.st=='Livrée').reduce((s,x)=>s+oTot(x),0),att=all.filter(x=>x.st!='Livrée'&&x.st!='Annulée'&&x.st!='Retour').reduce((s,x)=>s+oTot(x),0);
+  body=`<div class="sts"><div><small>Nouvelles</small><b>${c('Nouvelle')}</b></div><div><small>Aujourd’hui</small><b>${all.filter(x=>String(x.dt).startsWith(td)).length}</b></div><div><small>Total commandes</small><b>${all.length}</b></div><div><small>En cours</small><b>${dh(att)}</b></div><div><small>CA livré</small><b>${dh(ca)}</b></div></div>
+  <div class="ch" style="margin:10px 0">${[['all','Toutes',all.length]].concat(ST_.map(s=>[s,s,c(s)])).map(a=>`<span class="${ORF==a[0]?'on':''}" onclick="ORF='${a[0]}';ORV()">${a[1]} (${a[2]})</span>`).join('')}</div>
+  <div class="tb"><input id="adq" placeholder="Rechercher (nom, tél, réf...)" value="${esc(ADQ)}" oninput="ADS(this.value)"><button class="lk" onclick="ORD=null;ORL=0;OR()">↻</button><button class="lk" onclick="orX()">⬇ Excel</button></div>`+
+  (L.length?L.map(x=>`<div class="oc" style="border-left:4px solid ${STC[x.st]||'#999'}"><div class="oh"><b>${esc(x.n)}</b><span class="tg" style="background:${STC[x.st]||'#999'}">${esc(x.st)}</span></div><small>${esc(x.dt)} · ${esc(x.no)}</small><br>📞 <a href="tel:${esc(String(x.ph).replace(/\s/g,''))}">${esc(x.ph)}</a> · <a href="https://wa.me/${wal(x.ph)}" target="_blank" rel="noopener">WhatsApp</a><br>📍 ${esc(x.ad)}, ${esc(x.ct)}<br>🛍 ${esc(pNm(x))} · ${esc(x.c)} · ${esc(x.sz)} · ×${esc(x.q)}${oTot(x)?` · <b>${dh(oTot(x))}</b>`:''}<br><select onchange="orSet(${x.r},'${esc(x.no)}',this.value)">${ST_.map(s=>`<option ${s==x.st?'selected':''}>${s}</option>`).join('')}</select></div>`).join(''):'<p class="nt">Aucune commande ici.</p>')
+ }else if(ADT=='cl'){
+  const C=clients(),L=C.filter(x=>!q||nrm([x.n,x.ph,x.ct].join(' ')).includes(q));
+  body=`<div class="sts"><div><small>Clients</small><b>${C.length}</b></div><div><small>Fidèles (2+)</small><b>${C.filter(x=>x.nb>1).length}</b></div><div><small>Panier moyen</small><b>${all.length?dh(Math.round(all.reduce((s,x)=>s+oTot(x),0)/all.length)):'—'}</b></div></div>
+  <div class="tb" style="margin-top:10px"><input id="adq" placeholder="Rechercher un client (nom, tél, ville)" value="${esc(ADQ)}" oninput="ADS(this.value)"><button class="lk" onclick="cX()">⬇ Excel</button></div>`+
+  (L.length?L.map(x=>`<div class="oc"><div class="oh"><b>${esc(x.n)}</b>${x.nb>1?'<span class="tg" style="background:#1e8e3e">Fidèle</span>':''}${x.ret?'<span class="tg" style="background:#b3261e">Retour</span>':''}</div>📞 <a href="tel:${esc(String(x.ph).replace(/\s/g,''))}">${esc(x.ph)}</a> · <a href="https://wa.me/${wal(x.ph)}" target="_blank" rel="noopener">WhatsApp</a><br>📍 ${esc(x.ct)} · ${esc(x.ad)}<br>🛒 ${x.nb} commande${x.nb>1?'s':''} · <b>${dh(x.tot)}</b> · dernière : ${esc(x.last)}</div>`).join(''):'<p class="nt">Aucun client pour le moment.</p>')
+ }else{
+  body=`<p class="nt">Les avis s’affichent sur le site. Après un ajout ou une suppression, appuie sur « Publier ».</p><div class="tb"><button class="lk" onclick="rd={};RV()">+ Ajouter un avis</button><button class="lk" style="background:#b3261e;color:#fff" onclick="pub()">Publier</button></div>`+
+  (D.rv.length?D.rv.map((r,i)=>`<div class="oc"><div class="oh"><b>${esc(r.n)}</b><button class="lk" onclick="if(confirm('Supprimer cet avis ?')){D.rv.splice(${i},1);R();ORV()}">🗑</button></div>${r.img?`<img src="${S(r.img)}" alt="" style="width:70px;border-radius:8px;float:right;margin-left:8px">`:''}${r.txt?'“'+esc(r.txt)+'”':'<small>(photo uniquement)</small>'}</div>`).join(''):'<p class="nt">Aucun avis pour le moment.</p>')
+ }
+ const f=keep&&$('#adq');
+ open_(`<div class="box wd">${XB}<h2>Administration</h2>${tabs}${body}</div>`);
+ if(f){const e=$('#adq');e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
 async function orSet(r,id,v){try{const d=await orCall('&a=st&r='+r+'&id='+encodeURIComponent(id)+'&v='+encodeURIComponent(v));if(!d.ok)throw 0;const o=ORD.find(x=>x.r==r);if(o)o.st=v;R();toast('Statut : '+v);ORV()}catch(e){toast('Échec de la mise à jour');ORV()}}
 function chkAdmin(){px();const m=/^#admin(?:&k=([\w-]+))?$/.exec(location.hash);if(m){if(m[1]){try{localStorage.setItem('hatana_ok',m[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#admin')}if(TKN()){canEdit=true;R()}else TK()}}
 addEventListener('hashchange',()=>{chkAdmin();deep()});chkAdmin();deep();
