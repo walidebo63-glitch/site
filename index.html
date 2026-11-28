@@ -321,7 +321,7 @@ function ORV(keep){const all=(ORD||[]).slice().reverse(),c=s=>all.filter(x=>x.st
  open_(`<div class="box wd">${XB}<h2>Administration</h2>${tabs}${body}</div>`);
  if(f){const e=$('#adq');e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
 async function orSet(r,id,v){try{const d=await orCall('&a=st&r='+r+'&id='+encodeURIComponent(id)+'&v='+encodeURIComponent(v));if(!d.ok)throw 0;const o=ORD.find(x=>x.r==r);if(o)o.st=v;R();toast('Statut : '+v);ORV()}catch(e){toast('Échec de la mise à jour');ORV()}}
-function chkAdmin(){px();const m=/^#admin(?:&k=([\w-]+))?$/.exec(location.hash);if(m){if(m[1]){try{localStorage.setItem('hatana_ok',m[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#admin')}if(TKN()){canEdit=true;R()}else TK()}}
+function chkAdmin(){px();const m=/^#admin(?:&k=([\w-]+))?(?:&t=([\w-]+))?$/.exec(location.hash);if(m){if(m[1]){try{localStorage.setItem('hatana_ok',m[1]);if(m[2])localStorage.setItem('hatana_gh',m[2])}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#admin')}if(TKN()){canEdit=true;R()}else TK()}}
 addEventListener('hashchange',()=>{chkAdmin();deep()});chkAdmin();deep();
 </script>
 </body>
