@@ -152,10 +152,10 @@ function R(){
  const rvs=D.rv.length||edit?`<section id="avis"><h2>${t('rev')}</h2>${D.rv.length>1?`<p class="rvh">${lang=='ar'?'اسحب لرؤية المزيد ←':'Faites glisser pour voir plus →'}</p>`:''}<div class="rv">${D.rv.map((r,i)=>`<div class="rc">${r.img?`<img src="${S(r.img)}" alt="" loading="lazy" decoding="async">`:''}<div>${r.txt?`“${esc(r.txt)}”<br>`:''}<small>${esc(r.n)}</small>${edit?` <button onclick="D.rv.splice(${i},1);R()">✕</button>`:''}</div></div>`).join('')}</div></section>`:'';
  $('#app').innerHTML=`<header>${logo}<b>HATANA</b><button class="lg" onclick="sl()">${lang=='fr'?'العربية':'Français'}</button></header>
  ${cdOn?'<div class="cd" id="cd"></div>':''}
- <div class="hero"><h1>${esc(X('hero'))}</h1><i></i><p>${esc(X('hs'))}</p><a class="cta" href="#shop">${t('cta')}</a>${D.rv.length?`<br><a href="#avis" style="display:inline-block;margin-top:14px;color:#f3e3b8;font-size:14px;text-decoration:underline;text-underline-offset:4px">★ ${t('rev')} (${D.rv.length})</a>`:''}</div>
+ <div class="hero"><h1>${esc(X('hero'))}</h1><i></i><p>${esc(X('hs'))}</p><a class="cta" href="#shop">${t('cta')}</a></div>
  <div class="hw"><div class="g"><div class="st"><b>1</b><span>${t('s1')}</span></div><div class="st"><b>2</b><span>${t('s2')}</span></div><div class="st"><b>3</b><span>${t('s3')}</span></div></div></div>
- ${rvs}
  <section id="shop"><h2>${t('shop')}</h2><p class="sub">${t('sub')}</p>${!one&&cats.length?`<div class="ch catb"><span class="${CAT?'':'on'}" onclick="setCat(-1)">${lang=='ar'?'الكل':'Tout'}</span>${cats.map((c,i)=>`<span class="${CAT==c?'on':''}" onclick="setCat(${i})">${esc(c)}</span>`).join('')}</div>`:''}<div class="grid${one?' one':''}">${L.map(card).join('')}</div></section>
+ ${rvs}
  <div style="text-align:center;padding:0 18px 10px"><a class="cta ghost" href="https://instagram.com/${esc(D.ig)}" target="_blank" rel="noopener">${t('igb').replace('@hatana','@'+esc(D.ig))}</a></div>
  ${sec('dl',t('h_dl'),X('dl'))}${fqs('fq',t('h_fq'),X('fq'))}${sec('rt',t('h_rt'),X('rt'))}${sec('ab',t('h_ab'),X('ab'))}
  <footer>${t('ft')}<br><a href="https://instagram.com/${esc(D.ig)}" target="_blank" rel="noopener">@${esc(D.ig)}</a></footer>
