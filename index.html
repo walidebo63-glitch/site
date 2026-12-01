@@ -322,7 +322,7 @@ async function ntOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioCont
 function OR(bad){if(!OK()||bad){open_(`<div class="box">${XB}<h2>Commandes</h2><p class="nt">${bad?'Code incorrect ou absent. ':''}Colle ton code d’accès aux commandes (une seule fois sur cet appareil).</p><label>Code d’accès</label><input id="ok_" type="password" autocomplete="off"><button class="cta w" onclick="try{localStorage.setItem('hatana_ok',$('#ok_').value.trim())}catch(e){};cl();orLoad()">Valider</button></div>`);return}
  if(ORD)ORV();else{open_(`<div class="box dn"><div class="spn"></div><p>Chargement…</p></div>`);orLoad()}}
 const wal=p=>{p=String(p).replace(/\D/g,'');return p.startsWith('0')?'212'+p.slice(1):p};
-let ADT='or',ADQ='';
+let ADT='ac',ADQ='';
 const tdS=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()},
 pNm=x=>String(x.p).replace(/\s·\s\d+\s*DH$/,''),
 oTot=x=>{const m=/\s·\s(\d+)\s*DH$/.exec(x.p);if(m)return+m[1];const b=pNm(x),pr=D.p.find(y=>b.indexOf(y.fr)==0);return pr?(+pr.price||0)*(+x.q||1):0},
@@ -376,10 +376,27 @@ function catRn(i){const o=CATS()[i],n=(prompt('Nouveau nom de la catégorie',o)|
 function catRm(i){const o=CATS()[i];if(!confirm('Retirer la catégorie « '+o+' » de ses produits ?'))return;D.p.forEach(p=>{if(p.cat==o)p.cat=''});CAT='';R();ORV()}
 async function pubA(){await pub();ORV(1)}
 function ORV(keep){const all=(ORD||[]).slice().reverse(),c=s=>all.filter(x=>x.st==s).length,q=nrm(ADQ),td=tdS(),dirty=JSON.stringify(D)!==D0,
- TB=[['or','Commandes',c('Nouvelle')],['td','À faire',c('Nouvelle')+c('Confirmée')],['cl','Clients'],['vi','Visites'],['pr','Produits'],['ct','Catégories'],['rv','Avis'],['rg','Réglages'],['ai','Aide']];
+ TB=[['ac','Accueil'],['or','Commandes',c('Nouvelle')],['td','À faire',c('Nouvelle')+c('Confirmée')],['cl','Clients'],['vi','Visites'],['pr','Produits'],['ct','Catégories'],['rv','Avis'],['rg','Réglages'],['ai','Aide']];
  const nav=`<div class="ah"><b class="lg">HATANA <small>ADMIN</small></b>${TB.map(a=>`<span class="${ADT==a[0]?'on':''}" onclick="ADT_('${a[0]}')">${a[1]}${a[2]?` <i class="bd">${a[2]}</i>`:''}</span>`).join('')}<span class="sp_"></span>${dirty?'<span class="pb" onclick="pubA()">🚀 Publier</span>':''}<a href="./" target="_blank" rel="noopener">Voir le site ↗</a><span onclick="ADX()">✕ Fermer</span></div>`;
  let body='';
- if(ADT=='or'){
+ if(ADT=='ac'){
+  const P=n=>String(n).padStart(2,'0'),dk=x=>{const m=/^(\d\d)\/(\d\d)\/(\d{4})/.exec(x.dt);return m?m[3]+'-'+m[2]+'-'+m[1]:''},ks=[];
+  for(let n=13;n>=0;n--){const d=new Date(Date.now()-n*864e5);ks.push(d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate()))}
+  const ok_=all.filter(x=>x.st!='Annulée'),by=k=>ok_.filter(x=>dk(x)==k),n1=by(ks[13]),w7=ok_.filter(x=>ks.slice(7).includes(dk(x))),
+  cnt=ks.map(k=>by(k).length),mx=Math.max(1,...cnt),sm=a=>a.reduce((s,x)=>s+oTot(x),0),
+  liv=c('Livrée'),ret=c('Retour'),rr=liv+ret?Math.round(ret*100/(liv+ret)):0,
+  ls=k=>{try{return localStorage.getItem('hatana_'+k)||''}catch(e){return ''}},ad=+ls('ads')||0,mg=+ls('mg')||0,
+  vc=ok_.length,cpa=ad&&vc?Math.round(ad/vc):0,ben=mg?vc*mg-ad:null,
+  cities={};ok_.forEach(x=>{const k=String(x.ct||'').trim().toLowerCase();if(k)cities[k]=(cities[k]||0)+1});
+  body=`<div class="sts"><div><small>🔔 À confirmer</small><b>${c('Nouvelle')}</b></div><div><small>📦 À expédier</small><b>${c('Confirmée')}</b></div><div><small>🚚 En livraison</small><b>${c('Expédiée')}</b></div><div><small>Retours</small><b>${rr}%</b></div></div>
+  <div class="sts" style="margin-top:10px"><div><small>Aujourd’hui</small><b>${n1.length}</b><small>${dh(sm(n1))}</small></div><div><small>7 jours</small><b>${w7.length}</b><small>${dh(sm(w7))}</small></div><div><small>CA livré</small><b>${dh(sm(all.filter(x=>x.st=='Livrée')))}</b></div><div><small>Panier moyen</small><b>${vc?dh(Math.round(sm(ok_)/vc)):'—'}</b></div></div>
+  <button class="cta w" onclick="ADT_('td')">À faire maintenant (${c('Nouvelle')+c('Confirmée')})</button>
+  <h3 class="gh">Commandes par jour (14 jours)</h3><div class="bars">${ks.map((k,i)=>`<div><i style="height:${Math.round(cnt[i]/mx*100)}%"></i><b>${cnt[i]}</b><small>${k.slice(8)}/${k.slice(5,7)}</small></div>`).join('')}</div>
+  <h3 class="gh">Publicité : combien ça coûte par commande ?</h3>
+  <div class="oc"><label>Dépensé en pub (DH)</label><input type="number" inputmode="numeric" value="${ad||''}" onchange="try{localStorage.setItem('hatana_ads',this.value)}catch(e){};ORV(1)"><label>Ma marge par pièce (DH) : prix de vente − achat − livraison</label><input type="number" inputmode="numeric" value="${mg||''}" onchange="try{localStorage.setItem('hatana_mg',this.value)}catch(e){};ORV(1)">
+  ${ad?`<br>Coût par commande : <b>${cpa?dh(cpa):'—'}</b>`:''}${ben!=null&&ad?`<br>Bénéfice estimé : <b style="color:${ben>=0?'#1e8e3e':'#b3261e'}">${dh(ben)}</b>`:''}<small style="display:block;opacity:.7;margin-top:6px">Estimation sur les commandes non annulées. Ces 2 chiffres restent sur cet appareil.</small></div>
+  <h3 class="gh">Villes qui commandent</h3>${Object.entries(cities).sort((a,b)=>b[1]-a[1]).slice(0,6).map(e=>`<div class="oc" style="text-transform:capitalize">${esc(e[0])} <b style="float:right">${e[1]}</b></div>`).join('')||'<p class="nt">Pas encore de commandes.</p>'}`
+ }else if(ADT=='or'){
   const L=all.filter(x=>(ORF=='all'||x.st==ORF)&&(!q||nrm([x.n,x.ph,x.no,x.ct,pNm(x)].join(' ')).includes(q))),
   ca=all.filter(x=>x.st=='Livrée').reduce((s,x)=>s+oTot(x),0),att=all.filter(x=>x.st!='Livrée'&&x.st!='Annulée'&&x.st!='Retour').reduce((s,x)=>s+oTot(x),0);
   body=`<div class="sts"><div><small>Nouvelles</small><b>${c('Nouvelle')}</b></div><div><small>Aujourd’hui</small><b>${all.filter(x=>String(x.dt).startsWith(td)).length}</b></div><div><small>Total commandes</small><b>${all.length}</b></div><div><small>En cours</small><b>${dh(att)}</b></div><div><small>CA livré</small><b>${dh(ca)}</b></div></div>
