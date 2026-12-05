@@ -149,6 +149,10 @@ s{opacity:.55;margin-inline-end:6px;font-weight:400}
 
 .hero{background:radial-gradient(130% 95% at 50% 0%,#62182a 0%,#44101e 55%,#2b0912 100%)}
 .hero>.fab{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero{display:block!important;min-height:0!important;padding:0!important;height:calc(200svh - 58px);overflow:clip!important}
+.hero>.hv{position:absolute;inset:0;z-index:0}.hv .st2{position:sticky;top:58px;height:calc(100svh - 58px);overflow:hidden}.hv video{display:block;width:100%;height:100%;object-fit:cover}
+.hv .fov{inset:0;background:linear-gradient(180deg,rgba(43,9,18,.35),rgba(43,9,18,.05) 50%,rgba(43,9,18,.4))}
+.hero>.ht{position:sticky;top:58px;height:calc(100svh - 58px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 20px;z-index:1;text-shadow:0 2px 14px rgba(43,9,18,.55)}
 .hero>video.fab{object-fit:cover}.fov{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(43,9,18,.55),rgba(43,9,18,.25) 55%,rgba(43,9,18,.5))}
 .hero h1{opacity:0;animation:wl 1.6s .5s cubic-bezier(.2,.7,.2,1) forwards;letter-spacing:.04em}.hero p{opacity:0;animation:wl 1.6s 1.3s cubic-bezier(.2,.7,.2,1) forwards;letter-spacing:.22em;text-transform:uppercase;font-size:13px}
 .hero i{transform:scaleX(0);animation:wi 1.2s 1s ease forwards}.hero .cta,.hero .dwn{opacity:0;animation:wl 1.4s 2s ease forwards}
@@ -203,10 +207,12 @@ function fab(){cancelAnimationFrame(FAR);const cv=document.querySelector('canvas
  if('IntersectionObserver' in window)new IntersectionObserver(e=>{FAV=e[0].isIntersecting}).observe(h);
  const t0=performance.now();let fr=0,ph=0,last=t0;const lp=now=>{FAR=requestAnimationFrame(lp);if(!FAV){last=now;return}if((fr++)%2)return;const dt=Math.min(.08,(now-last)/1000);last=now;ph+=.32*dt;draw((now-t0)/1000,ph)};FAR=requestAnimationFrame(lp)}
 let FXO=null,FXR=0;
-let HWD=0;function fx(){fab();{const h=document.querySelector(".hero");if(h){if(HWD)h.classList.add("wd");else setTimeout(()=>{HWD=1;h.classList.add("wd")},3600)}const v=document.querySelector("video.fab");if(v&&matchMedia("(prefers-reduced-motion:reduce)").matches){v.removeAttribute("autoplay");v.pause()}}if(canEdit&&edit||matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
+let HT=0,HC=0,HR=0;function HS(){const h=document.querySelector('.hero'),v=document.querySelector('video.vf');if(!h||!v)return;const dist=h.offsetHeight-(innerHeight-58),p=Math.min(1,Math.max(0,(58-h.getBoundingClientRect().top)/dist)),t=h.querySelector('.ht');if(t)t.style.opacity=Math.max(0,1-p*1.5);HT=p*(v.duration||4);if(!HR){HR=1;requestAnimationFrame(HL)}}
+function HL(){const v=document.querySelector('video.vf');if(!v){HR=0;return}HC+=(HT-HC)*.14;if(Math.abs(HT-HC)>.004){if(v.readyState>=2)try{v.currentTime=HC}catch(e){}requestAnimationFrame(HL)}else HR=0}
+let HWD=0;function fx(){fab();HS();{const h=document.querySelector(".hero");if(h){if(HWD)h.classList.add("wd");else setTimeout(()=>{HWD=1;h.classList.add("wd")},3600)}}if(canEdit&&edit||matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
  if(FXO)FXO.disconnect();FXO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');FXO.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
  document.querySelectorAll('.tr div,.st,.card,#shop h2,#shop .sub,.fq details,.tx h2').forEach((el,i)=>{el.classList.add('rvl');el.style.transitionDelay=(i%4)*70+'ms';FXO.observe(el)});
- if(!FXR){FXR=1;let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;const h=document.querySelector('.hero');if(!h)return;const y=scrollY;if(y>900)return;h.style.setProperty('--py',(y*.28)+'px');h.querySelectorAll('h1,p,i,.cta').forEach(e=>{e.style.transform='translateY('+(y*.12)+'px)';e.style.opacity=Math.max(0,1-y/520)})})},{passive:true})}}
+ if(!FXR){FXR=1;let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;HS()})},{passive:true})}}
 function sl(){lang=lang=='fr'?'ar':'fr';R()}
 function te(){edit=!edit;R()}
 function R(){
@@ -219,7 +225,7 @@ function R(){
  $('#app').innerHTML=`<header>${logo}<b>HATANA</b><button class="lg" onclick="sl()">${lang=='fr'?'العربية':'Français'}</button></header>
  ${cdOn?'<div class="cd" id="cd"></div>':''}
  <div class="mq"><div>${[1,2,3,1,2,3,1,2,3,1,2,3].map(n=>'<span>'+t('mq'+n)+'</span>').join('')}</div></div>
- <div class="hero"><video class="fab" src="hero.mp4" poster="hero.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><div class="fov"></div><h1>${esc(X('hero'))}</h1><i></i><p>${esc(X('hs'))}</p><a class="cta" href="#shop">${t('cta')}</a><a class="dwn" href="#shop" aria-label="↓">⌄</a></div>
+ <div class="hero"><div class="hv"><div class="st2"><video class="vf" src="hero.mp4" poster="hero.jpg" muted playsinline preload="auto" aria-hidden="true"></video><div class="fov"></div></div></div><div class="ht"><h1>${esc(X('hero'))}</h1><i></i><p>${esc(X('hs'))}</p><a class="cta" href="#shop">${t('cta')}</a><a class="dwn" href="#shop" aria-label="↓">⌄</a></div></div>
  ${TR()}
  <div class="hw"><div class="g"><div class="st"><b>1</b><span>${t('s1')}</span></div><div class="st"><b>2</b><span>${t('s2')}</span></div><div class="st"><b>3</b><span>${t('s3')}</span></div></div></div>
  <section id="shop"><h2>${t('shop')}</h2><p class="sub">${t('sub')}</p>${!one&&cats.length?`<div class="ch catb"><span class="${CAT?'':'on'}" onclick="setCat(-1)">${lang=='ar'?'الكل':'Tout'}</span>${cats.map((c,i)=>`<span class="${CAT==c?'on':''}" onclick="setCat(${i})">${esc(c)}</span>`).join('')}</div>`:''}<div class="grid${one?' one':''}">${L.map(card).join('')}</div></section>
