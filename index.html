@@ -177,11 +177,11 @@ function toast(m){const e=$('#ts');e.textContent=m;e.style.display='block';clear
 const TR=()=>`<div class="tr"><div><em>💵</em><b>${t('b1')}</b>${t('b1s')}</div><div><em>🚚</em><b>${t('b2')}</b>${t('b2s')}</div><div><em>✨</em><b>${t('b3')}</b>${t('b3s')}</div></div>`;
 let FAR=0,FAV=1,FAF=null;
 function fab(){cancelAnimationFrame(FAR);const cv=document.querySelector('canvas.fab');if(!cv)return;const h=cv.parentNode,cx=cv.getContext('2d'),red=matchMedia('(prefers-reduced-motion:reduce)').matches;
- if(!FAF){FAF=[];let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<760;i++){const y=Math.pow(rnd(),.62);FAF.push({x:rnd(),y:.42+y*.62,l:.07+rnd()*.2,a:-1.57+(rnd()-.5)*1.9,c:rnd()*1.1-.55,s:rnd()*6.28,f:.6+rnd()*1.1,w:.6+rnd()*1.1,g:i%7==0?2:(i%3==0?1:0)})}}
- const G=[['rgba(255,214,218,.22)'],['rgba(236,120,138,.28)'],['rgba(214,176,110,.26)']];let W=0,H=0,dpr=1;
+ if(!FAF){FAF=[];let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<1150;i++){const x=rnd(),m=.6+.07*Math.sin(x*5+1)+.05*Math.sin(x*11.3),y=m+(1-m)*Math.pow(rnd(),.85);FAF.push({x:x,y:y,l:.045+rnd()*.12,a:-1.57+(rnd()-.5)*2.3,c:(rnd()-.5)*2.4,s:rnd()*6.28,f:.5+rnd()*1.0,g:i%9==0?3:(i%7==0?2:(i%3==0?1:0))})}}
+ const G=[['rgba(255,214,218,.2)',.9],['rgba(232,110,130,.3)',1.5],['rgba(214,176,110,.24)',1.1],['rgba(190,70,95,.09)',4.2]];let W=0,H=0,dpr=1;
  const size=()=>{dpr=Math.min(devicePixelRatio||1,1.5);W=h.clientWidth;H=h.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};size();
- const n=Math.min(FAF.length,Math.round(W<700?340:FAF.length));
- const draw=ph=>{cx.clearRect(0,0,W,H);for(let g=0;g<3;g++){cx.beginPath();cx.strokeStyle=G[g][0];cx.lineWidth=1;for(let i=0;i<n;i++){const f=FAF[i];if(f.g!=g)continue;const sw=Math.sin(ph*f.f+f.s)*.38+Math.sin(ph*.6*f.f+f.s*2)*.2,an=f.a+sw,L=f.l*H*(1+.08*Math.sin(ph*.9+f.s)),x0=f.x*W,y0=f.y*H,x1=x0+Math.cos(an)*L*.9,y1=y0+Math.sin(an)*L,cxp=x0+Math.cos(an+f.c)*L*.55,cyp=y0+Math.sin(an+f.c)*L*.55;cx.moveTo(x0,y0);cx.quadraticCurveTo(cxp,cyp,x1,y1)}cx.stroke()}};
+ const n=Math.min(FAF.length,Math.round(W<700?480:FAF.length));
+ const draw=ph=>{cx.clearRect(0,0,W,H);for(let g=0;g<4;g++){cx.beginPath();cx.strokeStyle=G[g][0];cx.lineWidth=G[g][1];cx.lineCap='round';for(let i=0;i<n;i++){const f=FAF[i];if(f.g!=g)continue;const sw=Math.sin(ph*f.f+f.s)*.38+Math.sin(ph*.6*f.f+f.s*2)*.2,an=f.a+sw,L=f.l*H*(1+.08*Math.sin(ph*.9+f.s)),x0=f.x*W,y0=f.y*H,x1=x0+Math.cos(an)*L*.9,y1=y0+Math.sin(an)*L,cxp=x0+Math.cos(an+f.c)*L*.55,cyp=y0+Math.sin(an+f.c)*L*.55;cx.moveTo(x0,y0);cx.quadraticCurveTo(cxp,cyp,x1,y1)}cx.stroke()}};
  let ph=3,t0=performance.now(),last=t0;draw(ph);if(red)return;
  if('ResizeObserver' in window){let to=0;new ResizeObserver(()=>{clearTimeout(to);to=setTimeout(()=>{size();draw(ph)},120)}).observe(h)}
  if('IntersectionObserver' in window)new IntersectionObserver(e=>{FAV=e[0].isIntersecting}).observe(h);
