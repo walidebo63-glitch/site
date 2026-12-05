@@ -146,6 +146,9 @@ s{opacity:.55;margin-inline-end:6px;font-weight:400}
 .hero>.fab{position:absolute;left:0;right:0;bottom:0;width:100%;height:78%;z-index:0}
 .hero .dwn{color:#C9A66B;font-size:30px;text-decoration:none;margin-top:14px;line-height:1;animation:dwn 1.8s ease-in-out infinite}@keyframes dwn{50%{transform:translateY(7px)}}
 @media (prefers-reduced-motion:reduce){.hero .dwn{animation:none}}
+
+.hero{background:radial-gradient(130% 95% at 50% 0%,#62182a 0%,#44101e 55%,#2b0912 100%)}
+.hero>.fab{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -172,13 +175,17 @@ const col=c=>CL[c]||['#ccc',c],cn=c=>lang=='ar'?col(c)[1]:c,nm=p=>lang=='ar'&&p.
 const logo='<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="22" width="56" height="56" rx="6" transform="rotate(45 50 50)" fill="none" stroke="#C9A66B" stroke-width="3"/><g fill="#F7F1E8"><rect x="39" y="36" width="5.5" height="28"/><rect x="55.5" y="36" width="5.5" height="28"/><rect x="44.5" y="47.3" width="11" height="5.5"/></g></svg>';
 function toast(m){const e=$('#ts');e.textContent=m;e.style.display='block';clearTimeout(tmr);tmr=setTimeout(()=>e.style.display='none',3800)}
 const TR=()=>`<div class="tr"><div><em>💵</em><b>${t('b1')}</b>${t('b1s')}</div><div><em>🚚</em><b>${t('b2')}</b>${t('b2s')}</div><div><em>✨</em><b>${t('b3')}</b>${t('b3s')}</div></div>`;
-let FAR=0,FAV=1;
-function fab(){cancelAnimationFrame(FAR);const P=[...document.querySelectorAll('.fab path')];if(!P.length)return;
- const L=[[170,34,.008,1,1],[215,28,.011,-1,.8],[250,24,.014,1,1.2],[285,20,.009,-1,.7]],red=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const draw=ph=>P.forEach((p,i)=>{const [Y,A,k,d,m]=L[i];let s='M0,400 L0,'+(Y+A*Math.sin(0)).toFixed(1);for(let x=0;x<=800;x+=16){const y=Y+A*(Math.sin(x*k+ph*m*d)+.4*Math.sin(x*k*2.1-ph*m*.7));s+=' L'+x+','+y.toFixed(1)}p.setAttribute('d',s+' L800,400 Z')});
- let ph=0,t0=performance.now(),last=t0;draw(0);if(red)return;
- const h=document.querySelector('.hero');if(h&&'IntersectionObserver' in window)new IntersectionObserver(e=>{FAV=e[0].isIntersecting}).observe(h);
- const lp=now=>{FAR=requestAnimationFrame(lp);if(!FAV){last=now;return}const dt=Math.min(.05,(now-last)/1000);last=now;const el=(now-t0)/1000;ph+=(.22+2.6*Math.exp(-el/1.5))*dt;draw(ph)};FAR=requestAnimationFrame(lp)}
+let FAR=0,FAV=1,FAF=null;
+function fab(){cancelAnimationFrame(FAR);const cv=document.querySelector('canvas.fab');if(!cv)return;const h=cv.parentNode,cx=cv.getContext('2d'),red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!FAF){FAF=[];let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<760;i++){const y=Math.pow(rnd(),.62);FAF.push({x:rnd(),y:.42+y*.62,l:.07+rnd()*.2,a:-1.57+(rnd()-.5)*1.9,c:rnd()*1.1-.55,s:rnd()*6.28,f:.6+rnd()*1.1,w:.6+rnd()*1.1,g:i%7==0?2:(i%3==0?1:0)})}}
+ const G=[['rgba(255,214,218,.22)'],['rgba(236,120,138,.28)'],['rgba(214,176,110,.26)']];let W=0,H=0,dpr=1;
+ const size=()=>{dpr=Math.min(devicePixelRatio||1,1.5);W=h.clientWidth;H=h.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};size();
+ const n=Math.min(FAF.length,Math.round(W<700?340:FAF.length));
+ const draw=ph=>{cx.clearRect(0,0,W,H);for(let g=0;g<3;g++){cx.beginPath();cx.strokeStyle=G[g][0];cx.lineWidth=1;for(let i=0;i<n;i++){const f=FAF[i];if(f.g!=g)continue;const sw=Math.sin(ph*f.f+f.s)*.38+Math.sin(ph*.6*f.f+f.s*2)*.2,an=f.a+sw,L=f.l*H*(1+.08*Math.sin(ph*.9+f.s)),x0=f.x*W,y0=f.y*H,x1=x0+Math.cos(an)*L*.9,y1=y0+Math.sin(an)*L,cxp=x0+Math.cos(an+f.c)*L*.55,cyp=y0+Math.sin(an+f.c)*L*.55;cx.moveTo(x0,y0);cx.quadraticCurveTo(cxp,cyp,x1,y1)}cx.stroke()}};
+ let ph=3,t0=performance.now(),last=t0;draw(ph);if(red)return;
+ if('ResizeObserver' in window){let to=0;new ResizeObserver(()=>{clearTimeout(to);to=setTimeout(()=>{size();draw(ph)},120)}).observe(h)}
+ if('IntersectionObserver' in window)new IntersectionObserver(e=>{FAV=e[0].isIntersecting}).observe(h);
+ let fr=0;const lp=now=>{FAR=requestAnimationFrame(lp);if(!FAV){last=now;return}if((fr++)%2)return;const dt=Math.min(.08,(now-last)/1000);last=now;const el=(now-t0)/1000;ph+=(.2+2.4*Math.exp(-el/1.6))*dt;draw(ph)};FAR=requestAnimationFrame(lp)}
 let FXO=null,FXR=0;
 function fx(){fab();if(canEdit&&edit||matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
  if(FXO)FXO.disconnect();FXO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');FXO.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
@@ -196,7 +203,7 @@ function R(){
  $('#app').innerHTML=`<header>${logo}<b>HATANA</b><button class="lg" onclick="sl()">${lang=='fr'?'العربية':'Français'}</button></header>
  ${cdOn?'<div class="cd" id="cd"></div>':''}
  <div class="mq"><div>${[1,2,3,1,2,3,1,2,3,1,2,3].map(n=>'<span>'+t('mq'+n)+'</span>').join('')}</div></div>
- <div class="hero"><svg class="fab" viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#C9A66B" stop-opacity=".05"/><stop offset=".5" stop-color="#F3E3C0" stop-opacity=".38"/><stop offset="1" stop-color="#C9A66B" stop-opacity=".05"/></linearGradient></defs><path fill="#7a2a3d" d="M0,170 C140,120 260,300 400,170 S660,120 800,170 L800,400 L0,400 Z"/><path fill="url(#fg)" d="M0,215 C140,120 260,300 400,215 S660,120 800,215 L800,400 L0,400 Z"/><path fill="#4a1520" d="M0,250 C140,120 260,300 400,250 S660,120 800,250 L800,400 L0,400 Z"/><path fill="#F7F1E8" fill-opacity=".10" d="M0,285 C140,120 260,300 400,285 S660,120 800,285 L800,400 L0,400 Z"></path></svg><h1>${esc(X('hero'))}</h1><i></i><p>${esc(X('hs'))}</p><a class="cta" href="#shop">${t('cta')}</a><a class="dwn" href="#shop" aria-label="↓">⌄</a></div>
+ <div class="hero"><canvas class="fab" aria-hidden="true"></canvas><h1>${esc(X('hero'))}</h1><i></i><p>${esc(X('hs'))}</p><a class="cta" href="#shop">${t('cta')}</a><a class="dwn" href="#shop" aria-label="↓">⌄</a></div>
  ${TR()}
  <div class="hw"><div class="g"><div class="st"><b>1</b><span>${t('s1')}</span></div><div class="st"><b>2</b><span>${t('s2')}</span></div><div class="st"><b>3</b><span>${t('s3')}</span></div></div></div>
  <section id="shop"><h2>${t('shop')}</h2><p class="sub">${t('sub')}</p>${!one&&cats.length?`<div class="ch catb"><span class="${CAT?'':'on'}" onclick="setCat(-1)">${lang=='ar'?'الكل':'Tout'}</span>${cats.map((c,i)=>`<span class="${CAT==c?'on':''}" onclick="setCat(${i})">${esc(c)}</span>`).join('')}</div>`:''}<div class="grid${one?' one':''}">${L.map(card).join('')}</div></section>
