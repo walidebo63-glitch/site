@@ -153,6 +153,7 @@ s{opacity:.55;margin-inline-end:6px;font-weight:400}
 .hero>.hv{position:absolute;inset:0;z-index:0}.hv .st2{position:relative;height:100%;overflow:hidden}.hv video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .hv .fov{inset:0;background:linear-gradient(180deg,rgba(30,14,10,.4),rgba(30,14,10,.38) 50%,rgba(30,14,10,.6))}
 .hero>.ht{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:1;text-shadow:0 2px 16px rgba(20,8,6,.7)}
+.box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:92vh;max-height:92dvh}#m.nr .box{animation:none!important}.card{content-visibility:visible!important}html{overscroll-behavior-y:none}
 .hero>video.fab{object-fit:cover}.fov{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(43,9,18,.55),rgba(43,9,18,.25) 55%,rgba(43,9,18,.5))}
 .hero h1{opacity:0;animation:wl 1.6s .5s cubic-bezier(.2,.7,.2,1) forwards;letter-spacing:.04em}.hero p{opacity:0;animation:wl 1.6s 1.3s cubic-bezier(.2,.7,.2,1) forwards;letter-spacing:.22em;text-transform:uppercase;font-size:13px}
 .hero i{transform:scaleX(0);animation:wi 1.2s 1s ease forwards}.hero .cta,.hero .dwn{opacity:0;animation:wl 1.4s 2s ease forwards}
@@ -245,8 +246,9 @@ setInterval(tick,1000);
 function ch(arr,key,names,on){return `<div class="ch">${arr.map(v=>`<span class="${names?'cs ':''}${on(v)?'on':''}" onclick="tg('${key}','${v}')">${names?`<i style="background:${col(v)[0]}"></i>`:''}${esc(names?cn(v):v)}</span>`).join('')}</div>`}
 function ff(){return Object.fromEntries(['n','ph','ad','ct','q'].map(i=>[i,($('#f_'+i)||{}).value]))}
 function tg(k,v){if(k=='c'||k=='s'||k=='k'){sel[k]=k=='k'?(v===''?null:+v):v;OF(ff())}else{const a=ed[k];a.includes(v)?a.splice(a.indexOf(v),1):a.push(v);PF()}}
-const open_=m=>{$('#m').className='o';$('#m').innerHTML=m};
-function cl(){$('#m').className='';$('#m').innerHTML='';if(ADB){ADB=0;if(ORD)ORV()}}
+let LY=0;const lk=()=>{const b=document.body;if(b.style.position!='fixed'){LY=scrollY;b.style.cssText+=';position:fixed;top:-'+LY+'px;left:0;right:0;width:100%'}},ul=()=>{const b=document.body;if(b.style.position=='fixed'){b.style.position=b.style.top=b.style.left=b.style.right=b.style.width='';scrollTo(0,LY)}};
+const open_=m=>{const w=$('#m').classList.contains('o');lk();$('#m').className=w?'o nr':'o';$('#m').innerHTML=m};
+function cl(){$('#m').className='';$('#m').innerHTML='';ul();if(ADB){ADB=0;if(ORD)ORV()}}
 const XB=`<button class="x" aria-label="×" onclick="cl()">×</button>`;
 $('#m').addEventListener('click',e=>{if(e.target.id=='m')cl()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')cl()});
