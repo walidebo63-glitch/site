@@ -223,7 +223,7 @@ function load(){try{var r=localStorage.getItem(KEY);if(r){S=JSON.parse(r)}}catch
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(docRef){docRef.set(S).then(function(){status("Enregistré ✓")}).catch(function(){status("Enregistrement impossible. Réessayez.",true)})}
-  else{dirty=true;status("Enregistré sur cet appareil ✓")}
+  else{dirty=true;setTs(Date.now());status(A?"Enregistré ✓ synchronisation…":"Enregistré sur cet appareil ✓");if(A){clearTimeout(pushT);pushT=setTimeout(syncNow,1200)}}
 }
 /* icons */
 var ICONS={
@@ -513,7 +513,8 @@ function vStats(){
   return h;
 }
 function vSave(){
-  return head("Excel et sauvegarde","Récupérez vos données quand vous voulez")+'<div class="row ok"><div class="main"><strong>Télécharger en fichier Excel</strong><small>Un seul fichier avec des onglets : Commandes, Caisse, Clients, Stock, Fournisseurs, Salaires et TVA. Il s’ouvre dans Excel.</small></div><div class="act"><button class="btn pri" data-xl="1">Télécharger Excel</button></div></div>'+
+  var syncUi=!(window.claude&&window.claude.use)?(A?'<div class="row ok"><div class="main"><strong>Synchronisation active</strong><small>Compte : '+esc(A.email)+'</small><small id="syst">'+esc(syncMsg||"")+'</small></div><div class="act"><button class="btn pri" data-sy="now">Synchroniser maintenant</button><button class="btn" data-sy="out">Se déconnecter</button></div></div>':'<div class="card cardform"><h2>Synchronisation téléphone + PC</h2><p class="note" style="margin-top:0">Connectez-vous avec le même email et le même mot de passe sur chaque appareil : vos données sont les mêmes partout, même si vous changez de téléphone. Première fois : « Créer mon compte ».</p><div class="fl" style="margin-top:0"><label>Email<input id="fsy1" type="email" autocomplete="username" inputmode="email" placeholder="votre@email.com"></label><label>Mot de passe (6 caractères minimum)<input id="fsy2" type="password" autocomplete="current-password"></label><button class="btn pri big" data-sy="in">Se connecter</button><button class="btn big" data-sy="up">Créer mon compte</button></div></div>'):'';
+  return head("Excel et sauvegarde","Récupérez vos données quand vous voulez")+syncUi+'<div class="row ok"><div class="main"><strong>Télécharger en fichier Excel</strong><small>Un seul fichier avec des onglets : Commandes, Caisse, Clients, Stock, Fournisseurs, Salaires et TVA. Il s’ouvre dans Excel.</small></div><div class="act"><button class="btn pri" data-xl="1">Télécharger Excel</button></div></div>'+
   '<div class="row"><div class="main"><strong>Sauvegarder mes données</strong><small>Télécharge un fichier avec toutes vos commandes, clients, stock, caisse et salaires. Faites-le une fois par semaine.</small></div><div class="act"><button class="btn pri" data-export="1">Télécharger</button></div></div>'+
   '<div class="row"><div class="main"><strong>Restaurer une sauvegarde</strong><small>Choisissez un fichier sauvegardé. Il remplace les données de cet appareil.</small></div><div class="act"><button class="btn" data-import="1">Choisir le fichier</button></div></div>'+
   '<input type="file" id="imp" accept=".json,application/json" style="display:none">'+
@@ -528,6 +529,71 @@ function vMenu(){
   var standalone=window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches;
   return head("Plus","Tous les outils")+'<div class="tiles">'+T.map(function(k){return '<button class="tile" data-go="'+k+'"><span class="qi">'+ic(PAGES[k][1])+'</span>'+PAGES[k][0]+'</button>'}).join("")+'</div>'+
    (deferred?'<button class="btn pri big" style="margin-top:14px" data-inst="1">Installer l’application</button>':(standalone?'':'<p class="note" style="margin-top:14px">Pour l’installer comme une application : menu du navigateur, puis « Ajouter à l’écran d’accueil ».</p>'));
+}
+/* synchronisation Firebase (REST, sans bibliothèque) */
+var FB={key:"AIzaSyC_mnJpQewPZpM3Y6Z1DdCPNaEgpPrky0o",pid:"sati-prada-gestion"},A=null,syncing=false,syncMsg="",pushT=null;
+function loadAuth(){try{A=JSON.parse(localStorage.getItem("sati-auth"))}catch(e){A=null}}
+function saveAuth(){try{if(A)localStorage.setItem("sati-auth",JSON.stringify(A));else localStorage.removeItem("sati-auth")}catch(e){}}
+function getTs(){return +localStorage.getItem("sati-ts")||0}
+function setTs(t){try{localStorage.setItem("sati-ts",String(t))}catch(e){}}
+function hasData(){return !!(S.orders.length||S.clients.length||S.suppliers.length||S.products.length||S.cash.length||S.stock.length||S.workers.length||S.tva.length)}
+function jf(url,opt){return fetch(url,opt).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error((j.error&&j.error.message)||("HTTP "+r.status));e.code=r.status;throw e}return j})})}
+function authReq(mode,email,pw){return jf("https://identitytoolkit.googleapis.com/v1/accounts:"+mode+"?key="+FB.key,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,password:pw,returnSecureToken:true})}).then(function(j){A={email:email,uid:j.localId,id:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};saveAuth()})}
+function token(){
+  if(!A)return Promise.reject(new Error("NOAUTH"));
+  if(A.exp-60000>Date.now())return Promise.resolve(A.id);
+  return jf("https://securetoken.googleapis.com/v1/token?key="+FB.key,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(A.ref)}).then(function(j){A.id=j.id_token;A.ref=j.refresh_token;A.exp=Date.now()+(+j.expires_in||3600)*1000;saveAuth();return A.id});
+}
+function docUrl(){return "https://firestore.googleapis.com/v1/projects/"+FB.pid+"/databases/(default)/documents/users/"+A.uid}
+function remoteGet(){
+  return token().then(function(t){return fetch(docUrl(),{headers:{Authorization:"Bearer "+t}}).then(function(r){
+    if(r.status===404)return null;
+    return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));var f=j.fields||{};return {ts:+(f.ts&&f.ts.integerValue)||0,data:f.data&&f.data.stringValue}});
+  })});
+}
+function remotePut(){
+  var ts=getTs()||Date.now();setTs(ts);
+  return token().then(function(t){return fetch(docUrl()+"?updateMask.fieldPaths=data&updateMask.fieldPaths=ts",{method:"PATCH",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(S)},ts:{integerValue:String(ts)}}})}).then(function(r){if(!r.ok)return r.json().catch(function(){return {}}).then(function(j){throw new Error((j.error&&j.error.message)||("HTTP "+r.status))})})});
+}
+function applyRemote(r){S=JSON.parse(r.data);norm();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setTs(r.ts);render()}
+function typing(){var a=document.activeElement;return !!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.closest&&a.closest("#view"))}
+function updSync(){var e=$("syst");if(e)e.textContent=syncMsg}
+function nowT(){return new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
+function syncNow(){
+  if(!A||docRef||syncing||!navigator.onLine)return Promise.resolve();
+  syncing=true;
+  return remoteGet().then(function(r){
+    var lt=getTs();
+    if(!r||!r.data){return hasData()?remotePut():null}
+    if(r.ts>lt){if(typing())return null;applyRemote(r);return null}
+    if(lt>r.ts)return remotePut();
+  }).then(function(){syncing=false;syncMsg="Synchronisé à "+nowT()+" ✓";updSync()}).catch(function(e){
+    syncing=false;var m=String(e&&e.message||"");
+    if(/INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED/.test(m)){A=null;saveAuth();syncMsg="Session expirée : reconnectez-vous";if(page==="save")render()}
+    else syncMsg="Pas de connexion pour l’instant : vos données restent sur cet appareil";
+    updSync();
+  });
+}
+function syErr(e){var m=String(e&&e.message||"");
+  if(/EMAIL_EXISTS/.test(m))return "Cet email a déjà un compte : cliquez « Se connecter »";
+  if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m))return "Email ou mot de passe incorrect";
+  if(/WEAK_PASSWORD/.test(m))return "Mot de passe trop court (6 caractères minimum)";
+  if(/INVALID_EMAIL|MISSING_EMAIL/.test(m))return "Email non valide";
+  if(/TOO_MANY/.test(m))return "Trop d’essais, réessayez plus tard";
+  return "Connexion impossible : "+m;
+}
+function syLogin(mode){
+  var em=(($("fsy1")||{}).value||"").trim(),pw=(($("fsy2")||{}).value||"");
+  if(!em||!pw){status("Entrez l’email et le mot de passe",true);return}
+  if(!navigator.onLine){status("Pas d’internet",true);return}
+  authReq(mode,em,pw).then(function(){return remoteGet()}).then(function(r){
+    var lt=Date.now();
+    if(!r||!r.data){setTs(lt);return hasData()?remotePut():null}
+    var same=false;try{same=JSON.stringify(JSON.parse(r.data))===JSON.stringify(S)}catch(e){}
+    if(!hasData()||same){applyRemote(r);return null}
+    if(confirm("Des données existent déjà sur votre compte.\n\nOK = utiliser celles du compte (remplace celles de cet appareil)\nAnnuler = envoyer celles de cet appareil vers le compte")){applyRemote(r);return null}
+    setTs(lt);return remotePut();
+  }).then(function(){syncMsg="Synchronisé à "+nowT()+" ✓";render();status("Connecté ✓ Vos données sont synchronisées")}).catch(function(e){A=null;saveAuth();status(syErr(e),true)});
 }
 /* export Excel (.xlsx) sans bibliothèque */
 function crc32(b){var t=crc32.t;if(!t){t=crc32.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}var r=0xFFFFFFFF;for(var i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return (r^0xFFFFFFFF)>>>0}
@@ -618,6 +684,7 @@ document.addEventListener("click",function(e){
   var hit=e.target.closest(".chit");if(hit){var ci=$("cinfo");if(ci)ci.textContent=hit.getAttribute("data-t");return}
   var b=e.target.closest("button");if(!b)return;var D=b.dataset;
   if(D.go){page=D.go;armed="";cfgOpen=false;if(D.ct)ctype=D.ct;openForm=!!D.open;render();window.scrollTo(0,0);return}
+  if(D.sy){if(D.sy==='in')syLogin('signInWithPassword');else if(D.sy==='up')syLogin('signUp');else if(D.sy==='now'){syncMsg='Synchronisation…';updSync();syncNow()}else if(D.sy==='out'){A=null;saveAuth();syncMsg='';render();status('Déconnecté. Les données restent sur cet appareil')}return}
   if(D.xl){try{exportExcel()}catch(x){status("Export impossible",true)}return}
   if(D.inst){if(deferred){deferred.prompt();deferred=null;render()}return}
   if(D.cm){cm=D.cm;render();return}
@@ -682,7 +749,9 @@ document.addEventListener("change",function(e){
 });
 document.addEventListener("input",function(e){if(e.target.id==="q")render();if(e.target.id==="f3"||e.target.id==="f4")updTot()});
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;render()});
-load();render();
+load();loadAuth();render();
+setInterval(function(){if(!document.hidden)syncNow()},30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncNow()});window.addEventListener("online",syncNow);
+setTimeout(syncNow,600);
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 try{
   if(window.claude&&window.claude.use){
