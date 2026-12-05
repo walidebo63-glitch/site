@@ -177,15 +177,18 @@ function toast(m){const e=$('#ts');e.textContent=m;e.style.display='block';clear
 const TR=()=>`<div class="tr"><div><em>💵</em><b>${t('b1')}</b>${t('b1s')}</div><div><em>🚚</em><b>${t('b2')}</b>${t('b2s')}</div><div><em>✨</em><b>${t('b3')}</b>${t('b3s')}</div></div>`;
 let FAR=0,FAV=1,FAF=null;
 function fab(){cancelAnimationFrame(FAR);const cv=document.querySelector('canvas.fab');if(!cv)return;const h=cv.parentNode,cx=cv.getContext('2d'),red=matchMedia('(prefers-reduced-motion:reduce)').matches;
- if(!FAF){FAF=[];let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<1150;i++){const x=rnd(),m=.6+.07*Math.sin(x*5+1)+.05*Math.sin(x*11.3),y=m+(1-m)*Math.pow(rnd(),.85);FAF.push({x:x,y:y,l:.045+rnd()*.12,a:-1.57+(rnd()-.5)*2.3,c:(rnd()-.5)*2.4,s:rnd()*6.28,f:.5+rnd()*1.0,g:i%9==0?3:(i%7==0?2:(i%3==0?1:0))})}}
- const G=[['rgba(255,214,218,.2)',.9],['rgba(232,110,130,.3)',1.5],['rgba(214,176,110,.24)',1.1],['rgba(190,70,95,.09)',4.2]];let W=0,H=0,dpr=1;
- const size=()=>{dpr=Math.min(devicePixelRatio||1,1.5);W=h.clientWidth;H=h.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};size();
- const n=Math.min(FAF.length,Math.round(W<700?480:FAF.length));
- const draw=ph=>{cx.clearRect(0,0,W,H);for(let g=0;g<4;g++){cx.beginPath();cx.strokeStyle=G[g][0];cx.lineWidth=G[g][1];cx.lineCap='round';for(let i=0;i<n;i++){const f=FAF[i];if(f.g!=g)continue;const sw=Math.sin(ph*f.f+f.s)*.38+Math.sin(ph*.6*f.f+f.s*2)*.2,an=f.a+sw,L=f.l*H*(1+.08*Math.sin(ph*.9+f.s)),x0=f.x*W,y0=f.y*H,x1=x0+Math.cos(an)*L*.9,y1=y0+Math.sin(an)*L,cxp=x0+Math.cos(an+f.c)*L*.55,cyp=y0+Math.sin(an+f.c)*L*.55;cx.moveTo(x0,y0);cx.quadraticCurveTo(cxp,cyp,x1,y1)}cx.stroke()}};
- let ph=3,t0=performance.now(),last=t0;draw(ph);if(red)return;
+ let r=11;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;if(!FAF){FAF=[];for(let i=0;i<11;i++)FAF.push({p:rnd(),w:.9+rnd()*.9,a:.012+rnd()*.022,k:.5+rnd()*.9,s:rnd()*6.28,f:.5+rnd()*.7,l:.35+rnd()*.5})}
+ let W=0,H=0,dpr=1;const size=()=>{dpr=Math.min(devicePixelRatio||1,1.5);W=h.clientWidth;H=h.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};size();
+ const draw=ph=>{cx.clearRect(0,0,W,H);const N=W<700?6:11,sp=W/N;
+  for(let i=0;i<N;i++){const f=FAF[i],c0=(i+.5)*sp+(f.p-.5)*sp*.8,wd=sp*f.w*1.45,A=W*f.a;
+   const gr=cx.createLinearGradient(c0-wd,0,c0+wd,0);gr.addColorStop(0,'rgba(30,4,10,0)');gr.addColorStop(.38,'rgba(150,34,58,'+(.5*f.l)+')');gr.addColorStop(.52,'rgba(255,176,190,'+(.34*f.l)+')');gr.addColorStop(.7,'rgba(110,20,40,'+(.45*f.l)+')');gr.addColorStop(1,'rgba(30,4,10,0)');
+   cx.fillStyle=gr;cx.beginPath();const xs=[];for(let y=0;y<=H+14;y+=14){const o=A*Math.sin(y/H*6.28*f.k+ph*f.f+f.s)+A*.5*Math.sin(y/H*13*f.k-ph*f.f*.7),w=wd*(1+.22*Math.sin(y/H*5+f.s+ph*.3));xs.push([c0+o-w,c0+o+w,y])}
+   xs.forEach((p,j)=>j?cx.lineTo(p[0],p[2]):cx.moveTo(p[0],p[2]));for(let j=xs.length-1;j>=0;j--)cx.lineTo(xs[j][1],xs[j][2]);cx.closePath();cx.fill()}
+  const tg=cx.createLinearGradient(0,0,0,H);tg.addColorStop(0,'rgba(43,9,18,.5)');tg.addColorStop(.5,'rgba(43,9,18,.12)');tg.addColorStop(1,'rgba(43,9,18,0)');cx.fillStyle=tg;cx.fillRect(0,0,W,H)};
+ let ph=2,t0=performance.now(),last=t0;draw(ph);if(red)return;
  if('ResizeObserver' in window){let to=0;new ResizeObserver(()=>{clearTimeout(to);to=setTimeout(()=>{size();draw(ph)},120)}).observe(h)}
  if('IntersectionObserver' in window)new IntersectionObserver(e=>{FAV=e[0].isIntersecting}).observe(h);
- let fr=0;const lp=now=>{FAR=requestAnimationFrame(lp);if(!FAV){last=now;return}if((fr++)%2)return;const dt=Math.min(.08,(now-last)/1000);last=now;const el=(now-t0)/1000;ph+=(.2+2.4*Math.exp(-el/1.6))*dt;draw(ph)};FAR=requestAnimationFrame(lp)}
+ let fr=0;const lp=now=>{FAR=requestAnimationFrame(lp);if(!FAV){last=now;return}if((fr++)%2)return;const dt=Math.min(.08,(now-last)/1000);last=now;const el=(now-t0)/1000;ph+=(.14+1.6*Math.exp(-el/1.8))*dt;draw(ph)};FAR=requestAnimationFrame(lp)}
 let FXO=null,FXR=0;
 function fx(){fab();if(canEdit&&edit||matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
  if(FXO)FXO.disconnect();FXO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');FXO.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
