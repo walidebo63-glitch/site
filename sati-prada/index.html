@@ -345,7 +345,7 @@ function vOrders(){
   var c=C(),k=cap(),bl=0,t=today(),O=mine("orders"),run=0,vrun=0,buy=0;
   O.forEach(function(o){if(o.stage<3){bl+=+o.qty||0;run++;vrun+=tot(o)}if(o.stage===0&&buyBy(o)&&buyBy(o)<=t)buy++});
   var h=head("Commandes","Du client à l’encaissement")+'<div class="kpis">'+kpi("Commandes en cours",String(run),"",dh(vrun))+kpi("Matière à commander",String(buy),buy?"red":"","selon les délais")+kpi("Capacité de production",k>0?Math.round(k).toLocaleString("fr-FR")+"/j":"—","",k>0?bl.toLocaleString("fr-FR")+" unités en cours = "+Math.ceil(bl/k)+" j":"Réglez les machines ci-dessous")+kpi("Fin estimée",k>0?fd(addD(t,Math.ceil(bl/k))):"—","","production en cours")+'</div>';
-  h+=addBox("Nouvelle commande",'<label>Client<input id="f1" list="cl" placeholder="Nom du client"><datalist id="cl">'+cl+'</datalist></label>'+fld("f2","Produit","text","ex. Sangle 25 mm noire")+fld("f3","Quantité","number")+fld("f4","Prix de vente / unité (DH)","number")+fld("f5","Coût matière / unité (facultatif)","number")+fld("f6","Date de livraison","date")+
+  h+=addBox("Nouvelle commande",'<label>Client<input id="f1" list="cl" placeholder="Nom du client"><datalist id="cl">'+cl+'</datalist></label>'+fld("f2","Produit","text","ex. Sangle 25 mm noire")+fld("f3","Quantité","number")+fld("f4","Prix de vente / unité TTC (DH)","number")+fld("f5","Coût matière / unité (facultatif)","number")+fld("f6","Date de livraison","date")+
    '<label>Mode de paiement<select id="f7"><option value="cheque">Chèque</option><option value="espece">Espèces</option></select></label>'+fld("f8","Date du chèque (facultatif)","date")+fld("f9","N° du chèque (facultatif)","text")+'<button class="btn pri big" data-add="order">Ajouter la commande</button>');
   h+='<details class="card"'+(cfgOpen?' open':'')+'><summary><span class="btn">Réglages : délais et machines</span></summary><div class="cfgline" style="margin-top:12px">Délai matière <input id="lead" type="number" min="0" value="'+(+c.lead||0)+'"> j · Machines <input id="mach" type="number" min="0" value="'+(+c.mach||0)+'"> × lignes <input id="lines" type="number" min="0" value="'+(+c.lines||0)+'"> × heures/jour <input id="hours" type="number" min="0" value="'+(+c.hours||0)+'"> × production/ligne/heure <input id="rate" type="number" min="0" value="'+(+c.rate||0)+'"> · Production par défaut <input id="prod" type="number" min="0" value="'+(+c.prod||0)+'"> j</div></details>';
   var F=[["all","Toutes"],["run","En cours"],["done","À encaisser"],["paid","Payées"]];
@@ -440,15 +440,16 @@ function vTva(){
   var t=Q(),r=qr(),inc=C().incOrd!==false;
   function inq(d){return d&&d>=r[0]&&d<r[1]}
   var oH=0,no=0,vH=0,vT=0,cH=0,cT=0;
-  if(inc)mine("orders").forEach(function(o){if(o.stage>=3&&inq(o.liv)){no++;oH+=tot(o)}});
-  vH=oH;vT=oH*0.2;
+  var ttc=C().ttc!==false,oT=0;
+  if(inc)mine("orders").forEach(function(o){if(o.stage>=3&&inq(o.liv)){no++;oT+=tot(o)}});
+  oH=ttc?oT/1.2:oT;vH=oH;vT=ttc?oT-oT/1.2:oT*0.2;
   var E=mine("tva").filter(function(e){return inq(e.date)}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
   E.forEach(function(e){var x=(+e.ht||0)*(+e.rate||0)/100;if(e.type==="vente"){vH+=+e.ht||0;vT+=x}else{cH+=+e.ht||0;cT+=x}});
   var net=vT-cT;
   var h=head("TVA","Estimation par trimestre")+'<div class="nav2"><button class="btn" data-qn="-1">‹ Précédent</button><b>Trimestre T'+t.q+' '+t.y+'</b><button class="btn" data-qn="1">Suivant ›</button></div>'+
   '<div class="kpis">'+kpi("TVA collectée","<span>"+dh(vT)+"</span>","","ventes HT "+dh(vH))+kpi("TVA déductible",dh(cT),"","charges HT "+dh(cH))+kpi(net>0?"TVA à payer":"Crédit de TVA à reporter",dh(Math.abs(net)),net>0?"red":"green","")+'</div>'+
-  '<div class="row"><div class="main"><strong>Commandes livrées ce trimestre</strong><small>'+no+' commande(s) · ventes HT '+dh(oH)+' · TVA 20 % '+(inc?'incluse':'non incluse')+'</small></div><div class="act"><button class="btn" data-toggord="1">'+(inc?'Exclure':'Inclure')+'</button></div></div>'+
-  '<p class="note">Estimation pour vous aider. Les prix des commandes sont considérés HT. Vérifiez avec votre comptable : taux, régime et date de déclaration.</p>'+
+  '<div class="row"><div class="main"><strong>Commandes livrées ce trimestre</strong><small>'+no+' commande(s) · total TTC '+dh(oT)+' · HT '+dh(oH)+' · TVA 20 % '+(inc?'incluse':'non incluse')+'</small></div><div class="act"><button class="btn" data-toggord="1">'+(inc?'Exclure':'Inclure')+'</button></div></div>'+
+  '<p class="note">Estimation pour vous aider. Les prix des commandes sont considérés TTC (TVA 20 % incluse) : HT = prix ÷ 1,2. Vérifiez avec votre comptable : taux, régime et date de déclaration.</p>'+
   addBox("Ajouter une charge ou une vente",'<label>Type<select id="f5"><option value="charge">Charge (achat)</option><option value="vente">Vente</option></select></label>'+fld("f1","Libellé","text","ex. Fil polyester")+fld("f2","Montant HT (DH)","number")+fld("f3","Date","date")+'<label>Taux TVA<select id="f4"><option value="20">20 %</option><option value="14">14 %</option><option value="10">10 %</option><option value="7">7 %</option><option value="0">0 %</option></select></label><button class="btn pri big" data-add="tva">Ajouter</button>');
   if(!E.length)return h+'<div class="empty">Aucune charge ni vente ajoutée pour ce trimestre.</div>';
   return h+E.map(function(e){
