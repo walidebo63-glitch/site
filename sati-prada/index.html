@@ -205,6 +205,11 @@ function fdl(d){return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekd
 var stT;function status(t,bad){var e=$("st");e.textContent=t;e.style.display="block";e.style.background=bad?"#c0302c":"#10231b";clearTimeout(stT);stT=setTimeout(function(){e.style.display="none"},3500)}
 function mine(k){return S[k].filter(function(x){return x.biz===S.cur})}
 function tot(o){return (+o.qty||0)*(+o.price||0)}
+function deliverStock(o){
+  if(!o.sid||o.stkOut)return;var t=find("stock",o.sid);if(!t)return;
+  var q=+o.qty||0,have=+t.qty||0,out=Math.min(q,have);t.qty=have-out;o.stkOut=out;
+  if(out<q)status("Stock insuffisant : il manquait "+(q-out)+" "+(t.unit||"")+" de « "+t.name+" »",true);
+}
 function ht(o){return tot(o)/(C().ttc!==false?1.2:1)}
 function mat(o){return (+o.qty||0)*(+o.cost||0)}
 function C(){return S.biz.filter(function(b){return b.id===S.cur})[0].cfg}
@@ -431,11 +436,11 @@ function vSup(){
 }
 function vProd(){
   var L=mine("products");
-  var h=head("Produits et prix","Ajoutez chaque produit une seule fois avec son prix. Il apparaît ensuite dans Ventes.")+addBox("Nouveau produit",fld("f1","Nom du produit","text","ex. Sangle 3,4 cm noire")+fld("f2","Prix de vente TTC (DH)","number")+fld("f3","Coût matière / unité (DH)","number")+fld("f4","Unité","text","pièce, mètre…")+'<button class="btn pri big" data-add="prod">Ajouter le produit</button>');
+  var h=head("Produits et prix","Ajoutez chaque produit une seule fois avec son prix. Il apparaît ensuite dans Ventes.")+addBox("Nouveau produit",fld("f1","Nom du produit","text","ex. Sangle 3,4 cm noire")+fld("f2","Prix de vente TTC (DH)","number")+fld("f3","Coût matière / unité (DH)","number")+fld("f4","Unité","text","pièce, mètre…")+'<label>Article de stock lié (le stock baisse à chaque vente)<select id="f5"><option value="">Aucun</option>'+mine("stock").map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join("")+'</select></label><button class="btn pri big" data-add="prod">Ajouter le produit</button>');
   if(!L.length)return h+'<div class="empty">Aucun produit. Ajoutez vos sangles avec leur prix pour vendre plus vite.</div>';
   return h+L.map(function(p){
     var m=(+p.price||0)/(C().ttc!==false?1.2:1)-(+p.cost||0);
-    return '<div class="row"><div class="main"><strong>'+esc(p.name)+'</strong><small>Marge HT par '+(esc(p.unit)||"unité")+' : '+dh(m)+((+p.price)?' ('+Math.round(m/((+p.price)/(C().ttc!==false?1.2:1))*100)+' %)':'')+'</small></div><div class="act"><label style="font-size:.75rem;color:var(--mute)">Prix TTC<input type="number" inputmode="decimal" data-pf="price" data-pid="'+p.id+'" value="'+(+p.price||0)+'"></label><label style="font-size:.75rem;color:var(--mute)">Coût<input type="number" inputmode="decimal" data-pf="cost" data-pid="'+p.id+'" value="'+(+p.cost||0)+'"></label><button class="btn dng" data-del="products" data-id="'+p.id+'">'+(armed===p.id?'Sûr ?':'Supprimer')+'</button></div></div>';
+    return '<div class="row"><div class="main"><strong>'+esc(p.name)+'</strong><small>Marge HT par '+(esc(p.unit)||"unité")+' : '+dh(m)+((+p.price)?' ('+Math.round(m/((+p.price)/(C().ttc!==false?1.2:1))*100)+' %)':'')+'</small></div><div class="act"><label style="font-size:.75rem;color:var(--mute)">Prix TTC<input type="number" inputmode="decimal" data-pf="price" data-pid="'+p.id+'" value="'+(+p.price||0)+'"></label><label style="font-size:.75rem;color:var(--mute)">Coût<input type="number" inputmode="decimal" data-pf="cost" data-pid="'+p.id+'" value="'+(+p.cost||0)+'"></label><label style="font-size:.75rem;color:var(--mute)">Stock lié<select data-pf="sid" data-pid="'+p.id+'"><option value="">Aucun</option>'+mine("stock").map(function(t){return '<option value="'+t.id+'"'+(t.id===p.sid?' selected':'')+'>'+esc(t.name)+'</option>'}).join("")+'</select></label><button class="btn dng" data-del="products" data-id="'+p.id+'">'+(armed===p.id?'Sûr ?':'Supprimer')+'</button></div></div>';
   }).join("");
 }
 function vStock(){
@@ -707,10 +712,11 @@ document.addEventListener("click",function(e){
     if(!n1){var g=$("f1");if(g)g.focus();status("Remplissez d’abord le nom",true);return}
     if(D.add==="order"){
       var pv=val(2),pr0=pv==="__o"?val("2b"):(find("products",pv)||{}).name||"";
-      S.orders.push({id:uid(),biz:S.cur,client:n1,prod:pr0,qty:+val(3)||0,price:+val(4)||0,cost:+val(5)||0,liv:val(6)||(+$("f10").value===3?today():""),mode:$("f7").value,pdate:val(8),no:val(9),stage:+$("f10").value||0,paidOn:""});
+      var prd=find("products",pv)||{};
+      var no0={id:uid(),biz:S.cur,client:n1,prod:pr0,sid:prd.sid||"",stkOut:0,qty:+val(3)||0,price:+val(4)||0,cost:+val(5)||0,liv:val(6)||(+$("f10").value===3?today():""),mode:$("f7").value,pdate:val(8),no:val(9),stage:+$("f10").value||0,paidOn:""};S.orders.push(no0);if(no0.stage>=3)deliverStock(no0);
       if(!mine("clients").some(function(c){return c.name===n1}))S.clients.push({id:uid(),biz:S.cur,name:n1,phone:""});
     }
-    if(D.add==="prod")S.products.push({id:uid(),biz:S.cur,name:n1,price:+val(2)||0,cost:+val(3)||0,unit:val(4)});
+    if(D.add==="prod")S.products.push({id:uid(),biz:S.cur,name:n1,price:+val(2)||0,cost:+val(3)||0,unit:val(4),sid:$("f5").value});
     if(D.add==="client"){if(!mine("clients").some(function(c){return c.name===n1}))S.clients.push({id:uid(),biz:S.cur,name:n1,phone:val(2)})}
     if(D.add==="sup")S.suppliers.push({id:uid(),biz:S.cur,name:n1,item:val(2),owed:+val(3)||0,phone:val(4)});
     if(D.add==="stock")S.stock.push({id:uid(),biz:S.cur,name:n1,qty:+val(2)||0,min:+val(3)||0,unit:val(4)});
@@ -719,7 +725,7 @@ document.addEventListener("click",function(e){
     if(D.add==="biz"){var id=uid();S.biz.push({id:id,name:n1,cfg:{lead:7,prod:3,mach:0,lines:0,hours:8,rate:0,cashOpen:0}});S.cur=id}
     clear();save();render();status(D.add==="order"?"Vente ajoutée ✓":"Ajouté ✓");if(D.add==="order")window.scrollTo(0,0);return;
   }
-  if(D.adv){var o=find("orders",D.adv);if(o){o.stage=Math.min(4,o.stage+1);if(o.stage===4){o.paidOn=today();if(o.mode==="espece")addCash("in",tot(o),o.client,"Paiement : "+(o.prod||"commande"),today(),"o:"+o.id)}save();render()}return}
+  if(D.adv){var o=find("orders",D.adv);if(o){o.stage=Math.min(4,o.stage+1);if(o.stage===3)deliverStock(o);if(o.stage===4){o.paidOn=today();if(o.mode==="espece")addCash("in",tot(o),o.client,"Paiement : "+(o.prod||"commande"),today(),"o:"+o.id)}save();render()}return}
   if(D.export){try{saveBlob(new Blob([JSON.stringify(S)],{type:"application/json"}),"sati-prada-sauvegarde-"+today()+".json","Sauvegarde téléchargée ✓")}catch(x){status("Sauvegarde impossible",true)}return}
   if(D.import){var f=$("imp");if(f)f.click();return}
   if(D.mn){var s2=Mo();s2.m+=+D.mn;if(s2.m<1){s2.m=12;s2.y--}if(s2.m>12){s2.m=1;s2.y++}render();return}
@@ -734,8 +740,8 @@ document.addEventListener("click",function(e){
   if(D.pay){var f2=find("suppliers",D.pay);if(f2){f2.owed=0;save();render()}return}
   if(D.del){
     if(armed!==D.id){armed=D.id;render();return}
+    if(D.del==="orders"){S.cash=S.cash.filter(function(c){return c.ref!=="o:"+D.id});var od=find("orders",D.id);if(od&&od.stkOut){var st=find("stock",od.sid);if(st)st.qty=(+st.qty||0)+od.stkOut}}
     S[D.del]=S[D.del].filter(function(x){return x.id!==D.id});
-    if(D.del==="orders")S.cash=S.cash.filter(function(c){return c.ref!=="o:"+D.id});
     armed="";save();render();
   }
 });
@@ -743,7 +749,7 @@ document.addEventListener("change",function(e){
   var t=e.target;
   if(t.id==="biz"||t.id==="biz2"){S.cur=t.value;save();render();return}
   if(t.id==="f2"&&$("f2bw")){var w=$("f2bw");w.hidden=t.value!=="__o";var pp=find("products",t.value);if(pp){$("f4").value=pp.price||"";$("f5").value=pp.cost||""}updTot();return}
-  if(t.dataset&&t.dataset.pf){var p3=find("products",t.dataset.pid);if(p3){p3[t.dataset.pf]=+t.value||0;save();render()}return}
+  if(t.dataset&&t.dataset.pf){var p3=find("products",t.dataset.pid);if(p3){p3[t.dataset.pf]=t.dataset.pf==="sid"?t.value:(+t.value||0);save();render()}return}
   if(t.id==="cashopen"){C().cashOpen=+t.value||0;save();render();return}
   if(["lead","prod","mach","lines","hours","rate"].indexOf(t.id)>=0){C()[t.id]=+t.value||0;cfgOpen=true;save();render();return}
   if(t.dataset&&t.dataset.eday){var w4=find("workers",t.dataset.eday);if(w4){w4.days=w4.days||{};w4.days[mk()]=+t.value||0;save();render()}return}
