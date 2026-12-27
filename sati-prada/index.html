@@ -186,6 +186,15 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 #lock .lk{background:none;border:0;color:#fff;text-decoration:underline;font-size:14px;cursor:pointer;padding:8px}
 #lock input{padding:12px;border-radius:10px;border:0;font-size:16px;width:260px;max-width:90vw}
 #lock .btn2{padding:12px 20px;border-radius:10px;border:0;font-weight:700;font-size:15px;background:#fff;color:#0b7a54;cursor:pointer}
+
+#ed{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+#ed[hidden]{display:none!important}
+#ed .box{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;display:flex;flex-direction:column;gap:10px}
+@media(min-width:700px){#ed{align-items:center}#ed .box{border-radius:18px}}
+#ed h2{margin:0 0 4px;font-size:18px}
+#ed label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#445}
+#ed input,#ed select{padding:11px;border:1px solid #cfd8d3;border-radius:10px;font-size:16px;font-weight:400}
+#ed .bt{display:flex;gap:10px;margin-top:6px}#ed .bt button{flex:1}
 </style>
 </head>
 <body>
@@ -198,6 +207,7 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 <nav class="bn" id="bn" aria-label="Navigation principale"></nav>
 <div id="st" role="status"></div>
 <div id="lock" hidden></div>
+<div id="ed" hidden></div>
 </div>
 <script>
 (function(){
@@ -696,7 +706,7 @@ function render(){
   shell();
   $("view").innerHTML=(VIEWS[page]||vHome)();
   Object.keys(keep).forEach(function(k){var e=$(k);if(e&&keep[k])e.value=keep[k]});
-  updTot();
+  updTot();addEditBtns();
   if(openForm){var d=document.querySelector("#view details.card");if(d)d.open=true;openForm=false}
 }
 function val(i){var e=$("f"+i);return e?(e.value||"").trim():""}
@@ -773,6 +783,75 @@ document.addEventListener("change",function(e){
 });
 document.addEventListener("input",function(e){if(e.target.id==="q")render();if(e.target.id==="f3"||e.target.id==="f4")updTot()});
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;render()});
+
+
+/* modifier / copier n'importe quelle ligne */
+var EF={
+ orders:[["client","Client","text"],["prod","Produit","text"],["qty","Quantité","number"],["price","Prix de vente / unité TTC (DH)","number"],["cost","Coût matière / unité (DH)","number"],["liv","Date de livraison","date"],["mode","Mode de paiement","sel",[["cheque","Chèque"],["espece","Espèces"]]],["pdate","Date du chèque","date"],["no","N° du chèque","text"]],
+ products:[["name","Nom du produit","text"],["price","Prix de vente TTC (DH)","number"],["cost","Coût matière / unité (DH)","number"],["unit","Unité","text"],["sid","Article de stock lié","stk"]],
+ stock:[["name","Article","text"],["qty","Quantité","number"],["min","Alerte si moins de","number"],["unit","Unité","text"]],
+ clients:[["name","Nom","text"],["phone","Téléphone","text"]],
+ suppliers:[["name","Fournisseur","text"],["item","Ce qu’il fournit","text"],["owed","Reste à payer (DH)","number"],["phone","Téléphone","text"]],
+ workers:[["name","Nom","text"],["rate","Salaire (DH)","number"],["type","Type","sel",[["mois","Par mois"],["jour","Par jour"]]]],
+ tva:[["label","Libellé","text"],["ht","Montant HT (DH)","number"],["date","Date","date"],["rate","Taux TVA (%)","number"],["type","Type","sel",[["charge","Achat / charge"],["vente","Vente"]]]],
+ cash:[["who","Nom","text"],["reason","Motif","text"],["amount","Montant (DH)","number"],["date","Date","date"]]
+};
+var ET={orders:"la vente",products:"le produit",stock:"l’article",clients:"le client",suppliers:"le fournisseur",workers:"le salarié",tva:"la ligne",cash:"le mouvement"};
+var edC=null,edId=null,edNew=false;
+function addEditBtns(){
+  [].forEach.call(document.querySelectorAll("#view button[data-del]"),function(b){
+    var k=b.dataset.del,id=b.dataset.id;if(!EF[k]||b.parentNode.querySelector("[data-edit]"))return;
+    var it=find(k,id);if(!it)return;if(k==="cash"&&it.ref)return;
+    var h='<button class="btn" data-edit="'+k+'" data-id="'+id+'">Modifier</button>';
+    if(k==="products"||k==="stock"||k==="orders")h+='<button class="btn" data-copy="'+k+'" data-id="'+id+'">Copier</button>';
+    b.insertAdjacentHTML("beforebegin",h);
+  });
+}
+function openEd(k,id,isNew){
+  var it=find(k,id);if(!it)return;edC=k;edId=id;edNew=!!isNew;
+  var h='<div class="box"><h2>'+(isNew?'Copie : modifiez ce qui change (ex. la couleur)':'Modifier '+ET[k])+'</h2>';
+  EF[k].forEach(function(f,i){
+    var v=it[f[0]];if(v==null)v="";
+    if(f[2]==="sel"){h+='<label>'+f[1]+'<select id="e'+i+'">'+f[3].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>'}).join("")+'</select></label>'}
+    else if(f[2]==="stk"){h+='<label>'+f[1]+'<select id="e'+i+'"><option value="">Aucun</option>'+mine("stock").map(function(t){return '<option value="'+t.id+'"'+(t.id===v?' selected':'')+'>'+esc(t.name)+'</option>'}).join("")+'</select></label>'}
+    else h+='<label>'+f[1]+'<input id="e'+i+'" type="'+f[2]+'"'+(f[2]==="number"?' inputmode="decimal" step="any"':'')+' value="'+esc(v)+'"></label>';
+  });
+  h+='<div class="bt"><button class="btn big" data-ed="cancel">Annuler</button><button class="btn pri big" data-ed="ok">Enregistrer</button></div></div>';
+  var E=$("ed");E.innerHTML=h;E.hidden=false;
+  var f0=$("e0");if(f0){f0.focus();if(isNew&&f0.select)f0.select()}
+}
+function closeEd(){$("ed").hidden=true;$("ed").innerHTML="";edC=null;edId=null}
+function saveEd(){
+  var k=edC,it=find(k,edId);if(!it){closeEd();return}
+  var old={name:it.name,qty:it.qty,sid:it.sid};
+  var nv={};
+  EF[k].forEach(function(f,i){var e=$("e"+i);if(!e)return;nv[f[0]]=f[2]==="number"?(+e.value||0):e.value.trim()});
+  var nm=nv.name!=null?nv.name:(k==="orders"?nv.client:"");
+  if((k==="orders"?!nv.client:(nv.name!=null&&!nv.name))){status("Le nom est obligatoire",true);return}
+  if(k==="orders"){
+    if(it.stkOut){var st0=find("stock",it.sid);if(st0)st0.qty=(+st0.qty||0)+it.stkOut;it.stkOut=0}
+    var stk=it.sid;
+    Object.keys(nv).forEach(function(x){it[x]=nv[x]});
+    if(it.stage>=3&&it.sid)deliverStock(it);
+    S.cash.forEach(function(c){if(c.ref==="o:"+it.id){c.amount=tot(it)}});
+  }else{
+    if(k==="clients"&&nv.name!==old.name){S.orders.forEach(function(o){if(o.biz===it.biz&&o.client===old.name)o.client=nv.name})}
+    Object.keys(nv).forEach(function(x){it[x]=nv[x]});
+  }
+  closeEd();save();render();status("Modifié ✓");
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;var D=b.dataset;
+  if(D.edit){openEd(D.edit,D.id,false);e.stopPropagation();return}
+  if(D.copy){
+    var src=find(D.copy,D.id);if(!src)return;
+    var c=JSON.parse(JSON.stringify(src));c.id=uid();
+    if(D.copy==="orders"){c.stage=0;delete c.stkOut;delete c.paidOn;c.prod=(c.prod||"")+" (copie)"}
+    else c.name=(c.name||"")+" (copie)";
+    S[D.copy].push(c);save();render();openEd(D.copy,c.id,true);e.stopPropagation();return}
+  if(D.ed==="cancel"){if(edNew&&edC){var kk=edC,ii=edId;S[kk]=S[kk].filter(function(x){return x.id!==ii});save()}closeEd();render();e.stopPropagation();return}
+  if(D.ed==="ok"){saveEd();e.stopPropagation();return}
+},true);
 
 /* code d'accès 4 chiffres (verrou local de l'appareil) */
 var PIN=null,lockT=0,lockBuf="",lockMode="",lockTmp="",lockErr=0,lockWait=0,hiddenAt=0;
