@@ -753,6 +753,8 @@ document.addEventListener("click",function(e){
   if(D.usebiz){S.cur=D.usebiz;save();render();return}
   if(D.add){
     var n1=val(1);
+    var negs=[].some.call(document.querySelectorAll('#view input[type=number]'),function(e){return e.id&&e.id.charAt(0)==="f"&&+e.value<0});
+    if(negs){status("Les montants et quantités ne peuvent pas être négatifs",true);return}
     if(D.add==="cash"){
       var am=+val(1);if(!(am>0)){var f1=$("f1");if(f1)f1.focus();status("Entrez le montant",true);return}
       addCash(ctype,am,val(2),val(3),val(4)||today(),"");
@@ -760,6 +762,8 @@ document.addEventListener("click",function(e){
     }
     if(!n1){var g=$("f1");if(g)g.focus();status("Remplissez d’abord le nom",true);return}
     if(D.add==="order"){
+      if(!(+val(3)>0)){var q3=$("f3");if(q3)q3.focus();status("Mettez la quantité",true);return}
+      if(!val(2)){status("Choisissez le produit",true);return}
       var pv=val(2),pr0=pv==="__o"?val("2b"):(find("products",pv)||{}).name||"";
       var prd=find("products",pv)||{};
       var no0={id:uid(),biz:S.cur,client:n1,prod:pr0,sid:prd.sid||"",stkOut:0,qty:+val(3)||0,price:+val(4)||0,cost:+val(5)||0,liv:val(6)||(+$("f10").value===3?today():""),mode:$("f7").value,pdate:val(8),no:val(9),stage:+$("f10").value||0,paidOn:""};S.orders.push(no0);if(no0.stage>=3)deliverStock(no0);
@@ -793,6 +797,7 @@ document.addEventListener("click",function(e){
     if(D.del==="sfacs"){var sf0=find("sfacs",D.id);if(sf0)(sf0.fl||[]).forEach(function(f){fdel(f.id);cloudDel(f.id)})}
     if(D.del==="bls"){S.orders.filter(function(o){return o.bl===D.id}).forEach(function(o){if(o.stkOut){var st2=find("stock",o.sid);if(st2)st2.qty=(+st2.qty||0)+o.stkOut}S.cash=S.cash.filter(function(c){return c.ref!=="o:"+o.id})});S.orders=S.orders.filter(function(o){return o.bl!==D.id})}
     S[D.del]=S[D.del].filter(function(x){return x.id!==D.id});
+    if(D.del==="orders")S.bls=S.bls.filter(function(b){return S.orders.some(function(o){return o.bl===b.id})});
     armed="";save();render();
   }
 });
@@ -1153,15 +1158,21 @@ function closeEd(){$("ed").hidden=true;$("ed").innerHTML="";edC=null;edId=null}
 function saveEd(){
   var k=edC,it=find(k,edId);if(!it){closeEd();return}
   var old={name:it.name,qty:it.qty,sid:it.sid};
-  var nv={};
-  EF[k].forEach(function(f,i){var e=$("e"+i);if(!e)return;nv[f[0]]=f[2]==="number"?(+e.value||0):e.value.trim()});
+  var nv={},neg=false;
+  EF[k].forEach(function(f,i){var e=$("e"+i);if(!e)return;if(f[2]==="number"&&+e.value<0)neg=true;nv[f[0]]=f[2]==="number"?(+e.value||0):e.value.trim()});
+  if(neg){status("Les montants et quantités ne peuvent pas être négatifs",true);return}
   if((k==="orders"||k==="bls"||k==="facs"?!nv.client:(nv.name!=null&&!nv.name))){status("Le nom est obligatoire",true);return}
   if(k==="orders"){
+    var ntot=Math.round((+nv.qty||0)*(+nv.price||0)*100)/100,single=it.stage>=4&&(!it.pays||it.pays.length<=1);
+    if(!single&&paidAmt(it)>0&&ntot<paidAmt(it)-0.004){status("Ce total est inférieur à ce qui a déjà été payé ("+dh(paidAmt(it))+")",true);return}
     if(it.stkOut){var st0=find("stock",it.sid);if(st0)st0.qty=(+st0.qty||0)+it.stkOut;it.stkOut=0}
     var stk=it.sid;
     Object.keys(nv).forEach(function(x){it[x]=nv[x]});
     if(it.stage>=3&&it.sid)deliverStock(it);
-    S.cash.forEach(function(c){if(c.ref==="o:"+it.id){c.amount=tot(it)}});
+    var pc=S.cash.filter(function(c){return c.ref==="o:"+it.id});
+    if(it.stage>=4&&it.pays&&it.pays.length===1){it.pays[0].a=tot(it);if(pc.length===1)pc[0].amount=tot(it)}
+    else if(it.stage>=4&&!it.pays&&pc.length===1)pc[0].amount=tot(it);
+    if(it.stage===3&&paidAmt(it)>0&&rem(it)<=0){it.stage=4;it.paidOn=it.paidOn||today()}
   }else{
     if(k==="clients"&&nv.name!==old.name){S.orders.forEach(function(o){if(o.biz===it.biz&&o.client===old.name)o.client=nv.name})}
     Object.keys(nv).forEach(function(x){it[x]=nv[x]});
@@ -1175,7 +1186,7 @@ document.addEventListener("click",function(e){
   if(D.copy){
     var src=find(D.copy,D.id);if(!src)return;
     var c=JSON.parse(JSON.stringify(src));c.id=uid();
-    if(D.copy==="orders"){c.stage=0;delete c.stkOut;delete c.paidOn;c.prod=(c.prod||"")+" (copie)"}
+    if(D.copy==="orders"){c.stage=0;delete c.stkOut;delete c.paidOn;delete c.pays;delete c.bl;c.prod=(c.prod||"")+" (copie)"}
     else c.name=(c.name||"")+" (copie)";
     S[D.copy].push(c);save();render();openEd(D.copy,c.id,true);e.stopPropagation();return}
   if(D.ed==="cancel"){if(edNew&&edC){var kk=edC,ii=edId;S[kk]=S[kk].filter(function(x){return x.id!==ii});save()}closeEd();render();e.stopPropagation();return}
