@@ -150,8 +150,8 @@ s{opacity:.55;margin-inline-end:6px;font-weight:400}
 .hero{background:radial-gradient(130% 95% at 50% 0%,#62182a 0%,#44101e 55%,#2b0912 100%)}
 .hero>.fab{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .hero{display:flex!important;min-height:80vh!important;height:auto!important;padding:56px 20px!important;overflow:hidden!important}
-.hero>.hv{position:absolute;inset:0;z-index:0}.hv .st2{position:relative;height:100%;overflow:hidden}.hv video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
-.hv .fov{inset:0;background:linear-gradient(180deg,rgba(30,14,10,.4),rgba(30,14,10,.38) 50%,rgba(30,14,10,.6))}
+.hero>.hv{position:absolute;inset:0;z-index:0}.hv .st2{position:relative;height:100%;overflow:hidden}.hv img,.hv video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.hv .fov{inset:0;background:radial-gradient(ellipse 75% 50% at 50% 50%,rgba(28,10,14,.6),rgba(28,10,14,.2) 100%),linear-gradient(180deg,rgba(28,10,14,.22),rgba(28,10,14,.08) 45%,rgba(28,10,14,.34))}
 .hero>.ht{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:1;text-shadow:0 2px 16px rgba(20,8,6,.7)}
 .box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:92vh;max-height:92dvh}#m.nr .box{animation:none!important}.card{content-visibility:visible!important}html{overscroll-behavior-y:none}
 .hero>video.fab{object-fit:cover}.fov{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(43,9,18,.55),rgba(43,9,18,.25) 55%,rgba(43,9,18,.5))}
@@ -227,7 +227,7 @@ function R(){
  $('#app').innerHTML=`<header>${logo}<b>HATANA</b><button class="lg" onclick="sl()">${lang=='fr'?'العربية':'Français'}</button></header>
  ${cdOn?'<div class="cd" id="cd"></div>':''}
  <div class="mq"><div>${[1,2,3,1,2,3,1,2,3,1,2,3].map(n=>'<span>'+t('mq'+n)+'</span>').join('')}</div></div>
- <div class="hero"><div class="hv"><div class="st2"><video class="vf" data-src="hero.mp4" poster="hero.jpg" muted loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true"></video><div class="fov"></div></div></div><div class="ht"><h1>${esc(X('hero'))}</h1><i></i><p>${esc(X('hs'))}</p><a class="cta" href="#shop">${t('cta')}</a><a class="dwn" href="#shop" aria-label="↓">⌄</a></div></div>
+ <div class="hero"><div class="hv"><div class="st2"><picture><source media="(min-width:900px)" srcset="hero-wide.jpg"><img class="vf" src="hero.jpg" alt="" width="1200" height="2139" fetchpriority="high" decoding="async"></picture><div class="fov"></div></div></div><div class="ht"><h1>${esc(X('hero'))}</h1><i></i><p>${esc(X('hs'))}</p><a class="cta" href="#shop">${t('cta')}</a><a class="dwn" href="#shop" aria-label="↓">⌄</a></div></div>
  ${TR()}
  <div class="hw"><div class="g"><div class="st"><b>1</b><span>${t('s1')}</span></div><div class="st"><b>2</b><span>${t('s2')}</span></div><div class="st"><b>3</b><span>${t('s3')}</span></div></div></div>
  <section id="shop"><h2>${t('shop')}</h2><p class="sub">${t('sub')}</p>${!one&&cats.length?`<div class="ch catb"><span class="${CAT?'':'on'}" onclick="setCat(-1)">${lang=='ar'?'الكل':'Tout'}</span>${cats.map((c,i)=>`<span class="${CAT==c?'on':''}" onclick="setCat(${i})">${esc(c)}</span>`).join('')}</div>`:''}<div class="grid${one?' one':''}">${L.map(card).join('')}</div></section>
