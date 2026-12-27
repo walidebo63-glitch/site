@@ -175,6 +175,17 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 }
 @media (min-width:900px){.mtop,.bn{display:none}}
 @media (prefers-reduced-motion:no-preference){.qa,.btn,.ni{transition:background .15s,border-color .15s}}
+
+#lock{position:fixed;inset:0;z-index:99;background:#0b7a54;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+#lock[hidden]{display:none!important}
+#lock h1{font-size:22px;margin:0}#lock p{margin:0;opacity:.9;font-size:14px;min-height:20px}
+#lock .dots{display:flex;gap:14px;margin:6px 0}#lock .dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}#lock .dots i.on{background:#fff}
+#lock .pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+#lock .pad button{height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;font-weight:700;cursor:pointer}
+#lock .pad button:active{background:rgba(255,255,255,.4)}
+#lock .lk{background:none;border:0;color:#fff;text-decoration:underline;font-size:14px;cursor:pointer;padding:8px}
+#lock input{padding:12px;border-radius:10px;border:0;font-size:16px;width:260px;max-width:90vw}
+#lock .btn2{padding:12px 20px;border-radius:10px;border:0;font-weight:700;font-size:15px;background:#fff;color:#0b7a54;cursor:pointer}
 </style>
 </head>
 <body>
@@ -186,6 +197,7 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 </div>
 <nav class="bn" id="bn" aria-label="Navigation principale"></nav>
 <div id="st" role="status"></div>
+<div id="lock" hidden></div>
 </div>
 <script>
 (function(){
@@ -518,8 +530,9 @@ function vStats(){
   return h;
 }
 function vSave(){
+  var pinCard=!(window.claude&&window.claude.use)?(PIN?'<div class="row ok"><div class="main"><strong>Code d’accès activé ✓</strong><small>L’application demande un code de 4 chiffres à l’ouverture sur cet appareil.</small></div><div class="act"><button class="btn" data-pin="change">Changer</button><button class="btn" data-pin="off">Enlever</button></div></div>':'<div class="card cardform"><h2>Code d’accès (4 chiffres)</h2><p class="note" style="margin-top:0">Au lieu de l’email, un petit code pour ouvrir l’application. À faire sur chaque appareil (téléphone, PC).</p><button class="btn pri big" data-pin="change">Créer mon code</button></div>'):'';
   var syncUi=!(window.claude&&window.claude.use)?(A?'<div class="row ok"><div class="main"><strong>Synchronisation active</strong><small>Compte : '+esc(A.email)+'</small><small id="syst">'+esc(syncMsg||"")+'</small></div><div class="act"><button class="btn pri" data-sy="now">Synchroniser maintenant</button><button class="btn" data-sy="out">Se déconnecter</button></div></div>':'<div class="card cardform"><h2>Synchronisation téléphone + PC</h2><p class="note" style="margin-top:0">Connectez-vous avec le même email et le même mot de passe sur chaque appareil : vos données sont les mêmes partout, même si vous changez de téléphone. Première fois : « Créer mon compte ».</p><div class="fl" style="margin-top:0"><label>Email<input id="fsy1" type="email" autocomplete="username" inputmode="email" placeholder="votre@email.com"></label><label>Mot de passe (6 caractères minimum)<input id="fsy2" type="password" autocomplete="current-password"></label><button class="btn pri big" data-sy="in">Se connecter</button><button class="btn big" data-sy="up">Créer mon compte</button><button class="link" data-sy="reset" style="width:100%;padding:10px">Mot de passe oublié ?</button></div></div>'):'';
-  return head("Excel et sauvegarde","Récupérez vos données quand vous voulez")+syncUi+'<div class="row ok"><div class="main"><strong>Télécharger en fichier Excel</strong><small>Un seul fichier avec des onglets : Commandes, Caisse, Clients, Stock, Fournisseurs, Salaires et TVA. Il s’ouvre dans Excel.</small></div><div class="act"><button class="btn pri" data-xl="1">Télécharger Excel</button></div></div>'+
+  return head("Excel et sauvegarde","Récupérez vos données quand vous voulez")+pinCard+syncUi+'<div class="row ok"><div class="main"><strong>Télécharger en fichier Excel</strong><small>Un seul fichier avec des onglets : Commandes, Caisse, Clients, Stock, Fournisseurs, Salaires et TVA. Il s’ouvre dans Excel.</small></div><div class="act"><button class="btn pri" data-xl="1">Télécharger Excel</button></div></div>'+
   '<div class="row"><div class="main"><strong>Sauvegarder mes données</strong><small>Télécharge un fichier avec toutes vos commandes, clients, stock, caisse et salaires. Faites-le une fois par semaine.</small></div><div class="act"><button class="btn pri" data-export="1">Télécharger</button></div></div>'+
   '<div class="row"><div class="main"><strong>Restaurer une sauvegarde</strong><small>Choisissez un fichier sauvegardé. Il remplace les données de cet appareil.</small></div><div class="act"><button class="btn" data-import="1">Choisir le fichier</button></div></div>'+
   '<input type="file" id="imp" accept=".json,application/json" style="display:none">'+
@@ -760,7 +773,89 @@ document.addEventListener("change",function(e){
 });
 document.addEventListener("input",function(e){if(e.target.id==="q")render();if(e.target.id==="f3"||e.target.id==="f4")updTot()});
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;render()});
-load();loadAuth();render();
+
+/* code d'accès 4 chiffres (verrou local de l'appareil) */
+var PIN=null,lockT=0,lockBuf="",lockMode="",lockTmp="",lockErr=0,lockWait=0,hiddenAt=0;
+function loadPin(){try{PIN=JSON.parse(localStorage.getItem("sati-pin"))}catch(e){PIN=null}}
+function hashPin(p,salt){
+  var txt=salt+":"+p;
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}
+  var h=5381;for(var i=0;i<txt.length;i++)h=((h<<5)+h+txt.charCodeAt(i))|0;return Promise.resolve("x"+h);
+}
+function lockUi(title,msg,extra){
+  var L=$("lock");L.hidden=false;
+  var d="";for(var i=0;i<4;i++)d+='<i class="'+(i<lockBuf.length?'on':'')+'"></i>';
+  var k="";[1,2,3,4,5,6,7,8,9].forEach(function(n){k+='<button data-k="'+n+'">'+n+'</button>'});
+  k+='<button data-k="x" style="font-size:20px">⌫</button><button data-k="0">0</button><button data-k="" style="visibility:hidden"></button>';
+  L.innerHTML='<h1>'+title+'</h1><p id="lmsg">'+(msg||"")+'</p><div class="dots">'+d+'</div><div class="pad">'+k+'</div>'+(extra||"");
+}
+function showLock(){
+  lockBuf="";lockMode="enter";
+  lockUi("Sati Prada","Entrez votre code",'<button class="lk" data-lk="forgot">Code oublié ?</button>');
+}
+function lockMsg(t){var e=$("lmsg");if(e)e.textContent=t}
+function closeLock(){$("lock").hidden=true;$("lock").innerHTML="";lockBuf="";lockMode=""}
+function lockKey(c){
+  if(lockMode!=="enter"&&lockMode!=="new"&&lockMode!=="again"&&lockMode!=="old")return;
+  if(Date.now()<lockWait){lockMsg("Patientez quelques secondes…");return}
+  if(c==="x")lockBuf=lockBuf.slice(0,-1);else if(/^\d$/.test(c)&&lockBuf.length<4)lockBuf+=c;
+  var dots=document.querySelectorAll("#lock .dots i");for(var i=0;i<dots.length;i++)dots[i].className=i<lockBuf.length?"on":"";
+  if(lockBuf.length<4)return;
+  var code=lockBuf;lockBuf="";
+  if(lockMode==="enter"||lockMode==="old"){
+    hashPin(code,PIN.salt).then(function(h){
+      if(h===PIN.h){lockErr=0;if(lockMode==="enter"){closeLock()}else{lockMode="new";lockUi("Nouveau code","Choisissez 4 chiffres",'<button class="lk" data-lk="cancel">Annuler</button>')}}
+      else{lockErr++;if(lockErr>=5){lockWait=Date.now()+30000;lockErr=0;lockMsg("Trop d’erreurs : attendez 30 secondes")}else lockMsg("Code incorrect");var dd=document.querySelectorAll("#lock .dots i");for(var j=0;j<dd.length;j++)dd[j].className=""}
+    });
+  }else if(lockMode==="new"){
+    lockTmp=code;lockMode="again";lockUi("Confirmez le code","Retapez les mêmes 4 chiffres",'<button class="lk" data-lk="cancel">Annuler</button>');
+  }else if(lockMode==="again"){
+    if(code!==lockTmp){lockMode="new";lockTmp="";lockUi("Nouveau code","Les deux codes sont différents. Recommencez",'<button class="lk" data-lk="cancel">Annuler</button>');return}
+    var salt=uid()+uid();
+    hashPin(code,salt).then(function(h){PIN={h:h,salt:salt};try{localStorage.setItem("sati-pin",JSON.stringify(PIN))}catch(e){}lockTmp="";closeLock();status("Code d’accès enregistré ✓");if(page==="save")render()});
+  }
+}
+function lockForgot(){
+  lockMode="forgot";
+  var L=$("lock");
+  L.innerHTML='<h1>Code oublié</h1><p>'+(A?'Tapez le mot de passe de votre compte pour enlever le code.':'Sans compte de synchronisation, le code ne peut pas être récupéré ici.')+'</p>'+(A?'<input id="lpw" type="password" autocomplete="current-password" placeholder="Mot de passe du compte"><button class="btn2" data-lk="verify">Valider</button>':'')+'<button class="lk" data-lk="back">Retour</button>';
+}
+function lockVerify(){
+  var pw=($("lpw")||{}).value||"";if(!pw||!A)return;
+  if(!navigator.onLine){lockMsg("Pas d’internet");return}
+  authReq("signInWithPassword",A.email,pw).then(function(){PIN=null;try{localStorage.removeItem("sati-pin")}catch(e){}closeLock();status("Code enlevé. Vous pouvez en créer un nouveau.");if(page==="save")render()}).catch(function(e){var m=$("lock").querySelector("p");if(m)m.textContent=syErr(e)});
+}
+function pinAction(a){
+  if(a==="change"){lockBuf="";if(PIN){lockMode="old";lockUi("Changer le code","Entrez votre code actuel",'<button class="lk" data-lk="cancel">Annuler</button>')}else{lockMode="new";lockUi("Créer un code","Choisissez 4 chiffres",'<button class="lk" data-lk="cancel">Annuler</button>')}}
+  else if(a==="off"){lockBuf="";lockMode="offc";lockMode="old2";lockUi("Enlever le code","Entrez votre code pour confirmer",'<button class="lk" data-lk="cancel">Annuler</button>')}
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("#lock button");
+  if(b){var D=b.dataset;
+    if(D.k!=null&&D.k!==""){if(lockMode==="old2"){lockOff(D.k)}else lockKey(D.k)}
+    else if(D.lk==="forgot")lockForgot();
+    else if(D.lk==="back")showLock();
+    else if(D.lk==="verify")lockVerify();
+    else if(D.lk==="cancel")closeLock();
+    e.stopPropagation();return}
+  var p=e.target.closest("button[data-pin]");if(p){pinAction(p.dataset.pin);e.stopPropagation()}
+},true);
+function lockOff(c){
+  if(c==="x")lockBuf=lockBuf.slice(0,-1);else if(/^\d$/.test(c)&&lockBuf.length<4)lockBuf+=c;
+  var dots=document.querySelectorAll("#lock .dots i");for(var i=0;i<dots.length;i++)dots[i].className=i<lockBuf.length?"on":"";
+  if(lockBuf.length<4)return;var code=lockBuf;lockBuf="";
+  hashPin(code,PIN.salt).then(function(h){if(h===PIN.h){PIN=null;try{localStorage.removeItem("sati-pin")}catch(e){}closeLock();status("Code enlevé");if(page==="save")render()}else lockMsg("Code incorrect")});
+}
+document.addEventListener("keydown",function(e){
+  if($("lock").hidden)return;
+  if(e.target&&e.target.id==="lpw"){if(e.key==="Enter")lockVerify();return}
+  if(/^\d$/.test(e.key)||e.key==="Backspace"){if(lockMode==="old2")lockOff(e.key==="Backspace"?"x":e.key);else lockKey(e.key==="Backspace"?"x":e.key)}
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){hiddenAt=Date.now()}
+  else if(PIN&&hiddenAt&&Date.now()-hiddenAt>120000&&$("lock").hidden)showLock();
+});
+load();loadAuth();loadPin();render();if(PIN&&!(window.claude&&window.claude.use))showLock();
 setInterval(function(){if(!document.hidden)syncNow()},30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncNow()});window.addEventListener("online",syncNow);
 setTimeout(syncNow,600);
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
