@@ -399,6 +399,7 @@ function vOrders(){
   var c=C(),k=cap(),bl=0,t=today(),O=mine("orders"),run=0,vrun=0,buy=0;
   O.forEach(function(o){if(o.stage<3){bl+=+o.qty||0;run++;vrun+=tot(o)}if(o.stage===0&&buyBy(o)&&buyBy(o)<=t)buy++});
   var h=head("Ventes","Choisissez le produit et la quantité : le montant se calcule tout seul")+'<div class="kpis">'+kpi("Commandes en cours",String(run),"",dh(vrun))+kpi("Matière à commander",String(buy),buy?"red":"","selon les délais")+kpi("Capacité de production",k>0?Math.round(k).toLocaleString("fr-FR")+"/j":"—","",k>0?bl.toLocaleString("fr-FR")+" unités en cours = "+Math.ceil(bl/k)+" j":"Réglez les machines ci-dessous")+kpi("Fin estimée",k>0?fd(addD(t,Math.ceil(bl/k))):"—","","production en cours")+'</div>';
+  h+='<div class="card"><div class="fl" style="margin:0"><button class="btn pri big" data-cp="cl">Un client m’a payé</button></div><p class="note" style="margin:8px 0 0">Choisissez le client, écrivez le montant reçu : tout est mis à jour (dette, caisse si espèces).</p></div>';
   h+=addBox("Nouvelle vente",'<label>Client<input id="f1" list="cl" placeholder="Nom du client"><datalist id="cl">'+cl+'</datalist></label>'+
    '<label>Produit<select id="f2"><option value="">— Choisir un produit —</option>'+mine("products").map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' · '+dh(p.price)+'</option>'}).join("")+'<option value="__o">Autre produit…</option></select></label><label id="f2bw" hidden>Nom du produit<input id="f2b" placeholder="ex. Sangle 25 mm noire"></label>'+
    fld("f3","Quantité","number")+fld("f4","Prix de vente / unité TTC (DH)","number")+fld("f5","Coût matière / unité (facultatif)","number")+fld("f6","Date de livraison","date")+
@@ -437,9 +438,10 @@ function vCash(){
   var k=mk(),M=mine("cash").filter(function(c){return String(c.date).slice(0,7)===k}),m=cashMonth(k),bal=cashBal();
   var dl=names().map(function(n){return '<option value="'+esc(n)+'">'}).join("");
   var h=head("Caisse espèces","Chaque argent donné ou reçu en espèces, noté tout de suite")+'<div class="big-balance"><small>Solde de la caisse</small><b>'+dh(bal)+'</b><div class="two"><div><small>Entrées du mois</small><b>+'+dh(m[0])+'</b></div><div><small>Sorties du mois</small><b>−'+dh(m[1])+'</b></div></div></div>';
-  h+='<div class="card cardform"><div class="seg" role="group" aria-label="Type"><button class="out" data-ctype="out" aria-pressed="'+(ctype==="out")+'">Sortie · je donne</button><button class="in" data-ctype="in" aria-pressed="'+(ctype==="in")+'">Entrée · je reçois</button></div><div class="fl" style="margin-top:0">'+
+  h+='<div class="card"><div class="fl" style="margin:0"><button class="btn pri big" data-cp="cl">Un client m’a payé</button><button class="btn dng big" data-cp="su">J’ai payé un fournisseur</button></div><p class="note" style="margin:8px 0 0">Choisissez le nom, écrivez le montant : la dette baisse et la caisse se met à jour toute seule.</p></div>';
+  h+='<details class="card"><summary><span class="btn">Autre argent (salaire, achat, avance…)</span></summary><div class="cardform"><div class="seg" role="group" aria-label="Type"><button class="out" data-ctype="out" aria-pressed="'+(ctype==="out")+'">Sortie · je donne</button><button class="in" data-ctype="in" aria-pressed="'+(ctype==="in")+'">Entrée · je reçois</button></div><div class="fl" style="margin-top:0">'+
    fld("f1","Montant (DH)","number")+'<label>Personne<input id="f2" list="pl" placeholder="À qui / de qui"><datalist id="pl">'+dl+'</datalist></label>'+fld("f3","Motif","text","ex. Salaire, achat fil, avance")+fld("f4","Date","date","",today())+
-   '<button class="btn big '+(ctype==="out"?'dng':'pri')+'" data-add="cash">'+(ctype==="out"?'Enregistrer la sortie':'Enregistrer l’entrée')+'</button></div></div>';
+   '<button class="btn big '+(ctype==="out"?'dng':'pri')+'" data-add="cash">'+(ctype==="out"?'Enregistrer la sortie':'Enregistrer l’entrée')+'</button></div></div></div></details>';
   h+='<details class="card"><summary><span class="btn">Solde de départ de la caisse</span></summary><div class="cfgline" style="margin-top:12px">Argent déjà en caisse au début : <input id="cashopen" type="number" inputmode="decimal" value="'+(+C().cashOpen||0)+'"> DH</div></details>';
   h+=monthNav()+'<div class="chips" role="group" aria-label="Filtrer">'+[["all","Tout"],["in","Entrées"],["out","Sorties"]].map(function(f){return '<button data-cf="'+f[0]+'" aria-pressed="'+(cf===f[0])+'">'+f[1]+'</button>'}).join("")+'</div>';
   var L=M.filter(function(c){return cf==="all"||c.type===cf}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id))});
@@ -476,7 +478,7 @@ function vSup(){
   var L=mine("suppliers"),owed=0,mk0=today().slice(0,7),pm=0;L.forEach(function(f){owed+=+f.owed||0});
   mine("spays").forEach(function(x){if(x.type==="pay"&&String(x.date).slice(0,7)===mk0)pm+=+x.amount||0});
   var h=head("Fournisseurs","Qui vous livre et combien vous devez")+'<div class="kpis">'+kpi("Fournisseurs",String(L.length),"","")+kpi("Reste à payer",dh(owed),owed?"red":"","")+kpi("Payé ce mois",dh(pm),"green","aux fournisseurs")+'</div>'+
-   addBox("Achat de matière (stock + dette en une fois)",'<label>Fournisseur<input id="fa1" list="sl" placeholder="Nom du fournisseur"><datalist id="sl">'+L.map(function(x){return '<option value="'+esc(x.name)+'">'}).join("")+'</datalist></label><label>Article acheté<input id="fa2" list="al" placeholder="ex. Fil polyester blanc"><datalist id="al">'+mine("stock").map(function(x){return '<option value="'+esc(x.name)+'">'}).join("")+'</datalist></label>'+fld("fa3","Quantité achetée","number")+fld("fa7","Unité (si nouvel article)","text","kg, rouleaux…")+fld("fa4","Montant total TTC (DH)","number")+'<label>Paiement<select id="fa5"><option value="dette">Pas encore payé (je dois)</option><option value="espece">Payé en espèces (sort de la caisse)</option><option value="autre">Payé par chèque ou virement</option></select></label>'+fld("fa6","Date","date")+'<button class="btn pri big" data-bl="achat">Enregistrer l’achat</button>')+addBox("Nouveau fournisseur",fld("f1","Fournisseur","text","Nom")+fld("f2","Produit","text","ex. fil polyester")+fld("f3","Reste à payer (DH)","number")+fld("f4","Téléphone","tel")+'<button class="btn pri big" data-add="sup">Ajouter</button>');
+   addBox("Achat de matière (stock + dette en une fois)",'<label>Fournisseur<input id="fa1" list="sl" placeholder="Nom du fournisseur"><datalist id="sl">'+L.map(function(x){return '<option value="'+esc(x.name)+'">'}).join("")+'</datalist></label><label>Article acheté<input id="fa2" list="al" placeholder="ex. Fil polyester blanc"><datalist id="al">'+mine("stock").map(function(x){return '<option value="'+esc(x.name)+'">'}).join("")+'</datalist></label>'+fld("fa3","Quantité achetée","number")+fld("fa7","Unité (si nouvel article)","text","kg, rouleaux…")+fld("fa8","Téléphone du fournisseur (facultatif)","tel")+fld("fa4","Montant total TTC (DH)","number")+'<label>Paiement<select id="fa5"><option value="dette">Pas encore payé (je dois)</option><option value="espece">Payé en espèces (sort de la caisse)</option><option value="autre">Payé par chèque ou virement</option></select></label>'+fld("fa6","Date","date")+'<button class="btn pri big" data-bl="achat">Enregistrer l’achat</button>')+addBox("Nouveau fournisseur",fld("f1","Fournisseur","text","Nom")+fld("f2","Produit","text","ex. fil polyester")+fld("f3","Reste à payer (DH)","number")+fld("f4","Téléphone","tel")+'<button class="btn pri big" data-add="sup">Ajouter</button>');
   if(!L.length)return h+'<div class="empty">Aucun fournisseur.</div>';
   return h+L.map(function(f){
     var H=mine("spays").filter(function(x){return x.sid===f.id}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))}),paid=0;H.forEach(function(x){if(x.type==="pay")paid+=+x.amount||0});
@@ -756,7 +758,7 @@ document.addEventListener("click",function(e){
   if(D.cm){cm=D.cm;render();return}
   if(D.of){ofl=D.of;render();return}
   if(D.cf){cf=D.cf;render();return}
-  if(D.ctype){ctype=D.ctype;render();return}
+  if(D.ctype){ctype=D.ctype;openForm=true;render();return}
   if(D.usebiz){S.cur=D.usebiz;save();render();return}
   if(D.add){
     var n1=val(1);
@@ -931,7 +933,7 @@ function addFac(){
 function addAchat(){
   var sn=vv("fa1"),it=vv("fa2"),q=+vv("fa3")||0,tt=+vv("fa4")||0,pay=vv("fa5")||"dette",dt=vv("fa6")||today();
   if(!sn||!it||!(q>0)||!(tt>0)){status("Fournisseur, article, quantité et montant sont obligatoires",true);return}
-  var sp=mine("suppliers").filter(function(x){return x.name===sn})[0];if(!sp){sp={id:uid(),biz:S.cur,name:sn,item:it,owed:0,phone:""};S.suppliers.push(sp)}
+  var sp=mine("suppliers").filter(function(x){return x.name===sn})[0];if(!sp){sp={id:uid(),biz:S.cur,name:sn,item:it,owed:0,phone:vv("fa8")};S.suppliers.push(sp)}else if(!sp.phone&&vv("fa8"))sp.phone=vv("fa8");
   var st=mine("stock").filter(function(x){return x.name===it})[0];if(!st){st={id:uid(),biz:S.cur,name:it,qty:0,min:0,unit:vv("fa7")};S.stock.push(st)}
   st.qty=(+st.qty||0)+q;
   if(pay==="dette")sp.owed=(+sp.owed||0)+tt;
@@ -1161,6 +1163,18 @@ document.addEventListener("click",function(e){
 
 document.addEventListener("change",function(e){var t=e.target;if(!t||t.id!=="f1"||!$("f6")||!$("f2"))return;var p=mine("products").filter(function(x){return x.name===t.value})[0];if(!p)return;
   [["f2",p.price],["f3",p.cost],["f4",p.unit]].forEach(function(a){var el=$(a[0]);if(el&&!el.value&&a[1])el.value=a[1]})});
+/* caisse : raccourcis client / fournisseur */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-cp]");if(!b)return;e.stopPropagation();var a=b.dataset.cp,E=$("ed"),h="",n=0;
+  if(a==="close"){closeEd();return}
+  if(a==="cl"){
+    var seen={};mine("orders").forEach(function(o){if(o.stage===3)seen[o.client]=1});
+    Object.keys(seen).forEach(function(c){var r=clientRest(c);if(r>0){n++;h+='<button class="btn big" data-cv="pay" data-n="'+esc(c)+'" style="display:flex;justify-content:space-between;width:100%;margin-bottom:6px"><span>'+esc(c)+'</span><b>'+dh(r)+'</b></button>'}});
+    E.innerHTML='<div class="box"><h2>Quel client a payé ?</h2>'+(n?'<p class="note" style="margin:0">Le montant à droite est ce qu’il vous doit.</p>'+h:'<div class="empty">Aucun client ne vous doit de l’argent pour le moment.</div>')+'<div class="bt"><button class="btn big" data-cp="close">Fermer</button></div></div>';E.hidden=false;return}
+  if(a==="su"){
+    mine("suppliers").forEach(function(f){if(+f.owed>0){n++;h+='<button class="btn big" data-sp="pay" data-id="'+f.id+'" style="display:flex;justify-content:space-between;width:100%;margin-bottom:6px"><span>'+esc(f.name)+'</span><b>'+dh(f.owed)+'</b></button>'}});
+    E.innerHTML='<div class="box"><h2>Quel fournisseur avez-vous payé ?</h2>'+(n?'<p class="note" style="margin:0">Le montant à droite est ce que vous lui devez.</p>'+h:'<div class="empty">Vous ne devez rien à aucun fournisseur. Pour une dette, ajoutez un achat dans Fournisseurs.</div>')+'<div class="bt"><button class="btn big" data-cp="close">Fermer</button></div></div>';E.hidden=false;return}
+},true);
 /* devis */
 var dvN=1,dvEd="";
 function nextDV(){var y=new Date().getFullYear(),m=0;S.devis.forEach(function(d){var x=String(d.no).match(/^D-(\d{4})-(\d+)/);if(x&&+x[1]===y&&+x[2]>m)m=+x[2]});return "D-"+y+"-"+("000"+(m+1)).slice(-3)}
