@@ -314,7 +314,8 @@ function shell(){
 }
 function head(t,s,extra){return '<div class="ph"><div><h1>'+t+'</h1>'+(s?'<p>'+s+'</p>':'')+'</div>'+(extra?'<div>'+extra+'</div>':'')+'</div>'}
 function kpi(l,v,cls,sub){return '<div class="kpi '+(cls||"")+'"><span class="kl">'+l+'</span><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
-function fld(id,label,type,ph,v){return '<label>'+label+'<input id="'+id+'" type="'+(type||"text")+'"'+(ph?' placeholder="'+ph+'"':'')+(v?' value="'+esc(v)+'"':'')+(type==="number"?' inputmode="decimal" min="0"':'')+'></label>'}
+function nameList(){var seen={},o="";mine("products").concat(mine("stock")).forEach(function(x){if(x.name&&!seen[x.name]){seen[x.name]=1;o+='<option value="'+esc(x.name)+'">'}});return '<datalist id="dlNames">'+o+'</datalist>'}
+function fld(id,label,type,ph,v,lst){return '<label>'+label+'<input id="'+id+'" type="'+(type||"text")+'"'+(lst?' list="'+lst+'" autocomplete="off"':'')+(ph?' placeholder="'+ph+'"':'')+(v?' value="'+esc(v)+'"':'')+(type==="number"?' inputmode="decimal" min="0"':'')+'></label>'}
 function addBox(title,inner){return '<details class="card"><summary><span class="btn pri">'+ic("plus")+title+'</span></summary><div class="fl">'+inner+'</div></details>'}
 function names(){var a=[];mine("clients").forEach(function(c){a.push(c.name)});mine("workers").forEach(function(c){a.push(c.name)});mine("suppliers").forEach(function(c){a.push(c.name)});return a.filter(function(x,i){return a.indexOf(x)===i})}
 /* cash */
@@ -485,7 +486,7 @@ function vSup(){
 }
 function vProd(){
   var L=mine("products");
-  var h=head("Produits et prix","Ajoutez chaque produit une seule fois avec son prix. Il apparaît ensuite dans Ventes.")+addBox("Nouveau produit",fld("f1","Nom du produit","text","ex. Sangle 3,4 cm noire")+fld("f2","Prix de vente TTC (DH)","number")+fld("f3","Coût matière / unité (DH)","number")+fld("f4","Unité","text","pièce, mètre…")+fld("f6","Quantité en stock maintenant (facultatif)","number","ex. 5000")+'<label>Stock de ce produit (il baisse à chaque livraison)<select id="f5"><option value="__new">Créer le stock automatiquement</option><option value="">Pas de stock pour ce produit</option>'+mine("stock").map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join("")+'</select></label><button class="btn pri big" data-add="prod">Ajouter le produit</button>');
+  var h=head("Produits et prix","Ajoutez chaque produit une seule fois avec son prix. Il apparaît ensuite dans Ventes.")+addBox("Nouveau produit",fld("f1","Nom du produit","text","ex. Sangle 3,4 cm noire","","dlNames")+nameList()+fld("f2","Prix de vente TTC (DH)","number")+fld("f3","Coût matière / unité (DH)","number")+fld("f4","Unité","text","pièce, mètre…")+fld("f6","Quantité en stock maintenant (facultatif)","number","ex. 5000")+'<label>Stock de ce produit (il baisse à chaque livraison)<select id="f5"><option value="__new">Créer le stock automatiquement</option><option value="">Pas de stock pour ce produit</option>'+mine("stock").map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join("")+'</select></label><button class="btn pri big" data-add="prod">Ajouter le produit</button>');
   if(!L.length)return h+'<div class="empty">Aucun produit. Ajoutez vos sangles avec leur prix pour vendre plus vite.</div>';
   return h+L.map(function(p){
     var m=(+p.price||0)/(C().ttc!==false?1.2:1)-(+p.cost||0);
@@ -495,7 +496,7 @@ function vProd(){
 function vStock(){
   var L=mine("stock"),low=L.filter(function(s){return (+s.qty)<=(+s.min)}).length;
   var h=head("Stock","Matières premières et produits")+'<div class="kpis">'+kpi("Articles",String(L.length),"","")+kpi("À réapprovisionner",String(low),low?"red":"green",low?"stock bas":"tout est bon")+'</div>'+
-   addBox("Nouvel article",fld("f1","Article","text","ex. Fil polyester blanc")+fld("f2","Quantité","number")+fld("f3","Alerte si moins de","number")+fld("f4","Unité","text","kg, rouleaux…")+'<button class="btn pri big" data-add="stock">Ajouter</button>');
+   addBox("Nouvel article",fld("f1","Article","text","ex. Fil polyester blanc","","dlNames")+nameList()+fld("f2","Quantité","number")+fld("f3","Alerte si moins de","number")+fld("f4","Unité","text","kg, rouleaux…")+'<button class="btn pri big" data-add="stock">Ajouter</button>');
   if(!L.length)return h+'<div class="empty">Aucun article en stock.</div>';
   return h+L.slice().sort(function(a,b){return ((+a.qty)<=(+a.min)?0:1)-((+b.qty)<=(+b.min)?0:1)}).map(function(s){
     var lw=(+s.qty)<=(+s.min);
@@ -1158,6 +1159,8 @@ document.addEventListener("click",function(e){
 },true);
 
 
+document.addEventListener("change",function(e){var t=e.target;if(!t||t.id!=="f1"||!$("f6")||!$("f2"))return;var p=mine("products").filter(function(x){return x.name===t.value})[0];if(!p)return;
+  [["f2",p.price],["f3",p.cost],["f4",p.unit]].forEach(function(a){var el=$(a[0]);if(el&&!el.value&&a[1])el.value=a[1]})});
 /* devis */
 var dvN=1,dvEd="";
 function nextDV(){var y=new Date().getFullYear(),m=0;S.devis.forEach(function(d){var x=String(d.no).match(/^D-(\d{4})-(\d+)/);if(x&&+x[1]===y&&+x[2]>m)m=+x[2]});return "D-"+y+"-"+("000"+(m+1)).slice(-3)}
