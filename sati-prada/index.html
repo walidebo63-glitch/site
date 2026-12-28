@@ -485,7 +485,7 @@ function vSup(){
 }
 function vProd(){
   var L=mine("products");
-  var h=head("Produits et prix","Ajoutez chaque produit une seule fois avec son prix. Il apparaît ensuite dans Ventes.")+addBox("Nouveau produit",fld("f1","Nom du produit","text","ex. Sangle 3,4 cm noire")+fld("f2","Prix de vente TTC (DH)","number")+fld("f3","Coût matière / unité (DH)","number")+fld("f4","Unité","text","pièce, mètre…")+'<label>Article de stock lié (le stock baisse à chaque vente)<select id="f5"><option value="">Aucun</option>'+mine("stock").map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join("")+'</select></label><button class="btn pri big" data-add="prod">Ajouter le produit</button>');
+  var h=head("Produits et prix","Ajoutez chaque produit une seule fois avec son prix. Il apparaît ensuite dans Ventes.")+addBox("Nouveau produit",fld("f1","Nom du produit","text","ex. Sangle 3,4 cm noire")+fld("f2","Prix de vente TTC (DH)","number")+fld("f3","Coût matière / unité (DH)","number")+fld("f4","Unité","text","pièce, mètre…")+fld("f6","Quantité en stock maintenant (facultatif)","number","ex. 5000")+'<label>Stock de ce produit (il baisse à chaque livraison)<select id="f5"><option value="__new">Créer le stock automatiquement</option><option value="">Pas de stock pour ce produit</option>'+mine("stock").map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join("")+'</select></label><button class="btn pri big" data-add="prod">Ajouter le produit</button>');
   if(!L.length)return h+'<div class="empty">Aucun produit. Ajoutez vos sangles avec leur prix pour vendre plus vite.</div>';
   return h+L.map(function(p){
     var m=(+p.price||0)/(C().ttc!==false?1.2:1)-(+p.cost||0);
@@ -775,7 +775,9 @@ document.addEventListener("click",function(e){
       var no0={id:uid(),biz:S.cur,client:n1,prod:pr0,sid:prd.sid||"",stkOut:0,qty:+val(3)||0,price:+val(4)||0,cost:+val(5)||0,liv:val(6)||(+$("f10").value===3?today():""),mode:$("f7").value,pdate:val(8),no:val(9),stage:+$("f10").value||0,paidOn:""};S.orders.push(no0);if(no0.stage>=3)deliverStock(no0);
       if(!mine("clients").some(function(c){return c.name===n1}))S.clients.push({id:uid(),biz:S.cur,name:n1,phone:""});
     }
-    if(D.add==="prod")S.products.push({id:uid(),biz:S.cur,name:n1,price:+val(2)||0,cost:+val(3)||0,unit:val(4),sid:$("f5").value});
+    if(D.add==="prod"){var sid=$("f5").value,q0=+val(6)||0;if(q0<0){status("La quantité ne peut pas être négative",true);return}
+      if(sid==="__new"){sid=uid();S.stock.push({id:sid,biz:S.cur,name:n1,qty:q0,min:0,unit:val(4)})}
+      S.products.push({id:uid(),biz:S.cur,name:n1,price:+val(2)||0,cost:+val(3)||0,unit:val(4),sid:sid})}
     if(D.add==="client"){if(!mine("clients").some(function(c){return c.name===n1}))S.clients.push({id:uid(),biz:S.cur,name:n1,phone:val(2)})}
     if(D.add==="sup")S.suppliers.push({id:uid(),biz:S.cur,name:n1,item:val(2),owed:+val(3)||0,phone:val(4)});
     if(D.add==="stock")S.stock.push({id:uid(),biz:S.cur,name:n1,qty:+val(2)||0,min:+val(3)||0,unit:val(4)});
@@ -1266,7 +1268,7 @@ function openEd(k,id,isNew){
   EF[k].forEach(function(f,i){
     var v=it[f[0]];if(v==null)v="";
     if(f[2]==="sel"){h+='<label>'+f[1]+'<select id="e'+i+'">'+f[3].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>'}).join("")+'</select></label>'}
-    else if(f[2]==="stk"){h+='<label>'+f[1]+'<select id="e'+i+'"><option value="">Aucun</option>'+mine("stock").map(function(t){return '<option value="'+t.id+'"'+(t.id===v?' selected':'')+'>'+esc(t.name)+'</option>'}).join("")+'</select></label>'}
+    else if(f[2]==="stk"){h+='<label>'+f[1]+'<select id="e'+i+'"><option value="">Pas de stock</option>'+(v?'':'<option value="__new">Créer le stock automatiquement</option>')+mine("stock").map(function(t){return '<option value="'+t.id+'"'+(t.id===v?' selected':'')+'>'+esc(t.name)+'</option>'}).join("")+'</select></label>'}
     else h+='<label>'+f[1]+'<input id="e'+i+'" type="'+f[2]+'"'+(f[2]==="number"?' inputmode="decimal" step="any"':'')+' value="'+esc(v)+'"></label>';
   });
   h+='<div class="bt"><button class="btn big" data-ed="cancel">Annuler</button><button class="btn pri big" data-ed="ok">Enregistrer</button></div></div>';
@@ -1280,6 +1282,7 @@ function saveEd(){
   var nv={},neg=false;
   EF[k].forEach(function(f,i){var e=$("e"+i);if(!e)return;if(f[2]==="number"&&+e.value<0)neg=true;nv[f[0]]=f[2]==="number"?(+e.value||0):e.value.trim()});
   if(neg){status("Les montants et quantités ne peuvent pas être négatifs",true);return}
+  if(nv.sid==="__new"){var ns={id:uid(),biz:it.biz,name:nv.name||it.name,qty:0,min:0,unit:nv.unit||it.unit||""};S.stock.push(ns);nv.sid=ns.id}
   if((k==="orders"||k==="bls"||k==="facs"?!nv.client:(nv.name!=null&&!nv.name))){status("Le nom est obligatoire",true);return}
   if(k==="orders"){
     var ntot=Math.round((+nv.qty||0)*(+nv.price||0)*100)/100,single=it.stage>=4&&(!it.pays||it.pays.length<=1);
