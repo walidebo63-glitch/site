@@ -1107,7 +1107,7 @@ function clientMsg(n,full){
 }
 function openMsg(n,full){
   cvN=n;cvFull=!!full;var E=$("ed");
-  E.innerHTML='<div class="box"><h2>Message pour '+esc(n)+'</h2><label style="flex-direction:row;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="cvfull"'+(cvFull?' checked':'')+'> Détail complet (livraisons déjà payées aussi)</label><label>Message (vous pouvez le modifier)<textarea id="cvtxt">'+esc(clientMsg(n,cvFull))+'</textarea></label><div class="bt"><button class="btn big" data-cv="copy">Copier</button><button class="btn pri big" data-cv="send">WhatsApp</button></div><button class="btn big" data-cv="close">Fermer</button></div>';E.hidden=false;
+  E.innerHTML='<div class="box"><h2>Message pour '+esc(n)+'</h2><label style="flex-direction:row;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="cvfull"'+(cvFull?' checked':'')+'> Détail complet (livraisons déjà payées aussi)</label><label>Numéro WhatsApp du client'+(phone(n)?'':' (à écrire une seule fois)')+'<input id="cvph" type="tel" inputmode="tel" placeholder="ex. 0612345678" value="'+esc(phone(n)||"")+'"></label><label>Message (vous pouvez le modifier)<textarea id="cvtxt">'+esc(clientMsg(n,cvFull))+'</textarea></label><div class="bt"><button class="btn big" data-cv="copy">Copier</button><button class="btn pri big" data-cv="send">WhatsApp</button></div><button class="btn big" data-cv="close">Fermer</button></div>';E.hidden=false;
 }
 function openVers(n){
   cvN=n;var E=$("ed"),r=clientRest(n);
@@ -1119,7 +1119,10 @@ document.addEventListener("click",function(e){
   if(a==="pay"){openVers(D.n);return}
   if(a==="close"){closeEd();return}
   if(a==="copy"){var t=$("cvtxt");if(!t)return;t.select();try{navigator.clipboard.writeText(t.value).then(function(){status("Message copié ✓")},function(){document.execCommand("copy");status("Message copié ✓")})}catch(x){try{document.execCommand("copy");status("Message copié ✓")}catch(y){}}return}
-  if(a==="send"){var tx=($("cvtxt")||{}).value||"",ph=phone(cvN),d=String(ph||"").replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);else if(d[0]==="0")d="212"+d.slice(1);window.open("https://wa.me/"+d+"?text="+encodeURIComponent(tx),"_blank");return}
+  if(a==="send"){var tx=($("cvtxt")||{}).value||"",ph=(($("cvph")||{}).value||"").trim();
+    if(!ph){status("Écrivez le numéro WhatsApp du client",true);var pi=$("cvph");if(pi)pi.focus();return}
+    var cc=mine("clients").filter(function(x){return x.name===cvN})[0];if(!cc){cc={id:uid(),biz:S.cur,name:cvN,phone:""};S.clients.push(cc)}if(cc.phone!==ph){cc.phone=ph;save()}
+    var d=String(ph||"").replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);else if(d[0]==="0")d="212"+d.slice(1);window.open("https://wa.me/"+d+"?text="+encodeURIComponent(tx),"_blank");return}
   if(a==="ok"){
     var am=Math.round((+($("cvam")||{}).value||0)*100)/100,r=clientRest(cvN);
     if(!(am>0)){status("Entrez le montant reçu",true);return}
