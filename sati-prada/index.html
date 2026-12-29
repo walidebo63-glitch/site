@@ -46,6 +46,16 @@ p{margin:0}
  .content{margin-left:262px;padding:26px 34px 40px}
  .mtop,.bn{display:none}
 }
+/* menu type Facturago */
+.mg{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;color:#fff;text-align:left;padding:10px 12px;border-radius:12px;font-weight:600;min-height:42px;gap:12px}
+.mg>span{display:flex;align-items:center;gap:12px}.mg .ch{transition:transform .2s;opacity:.8}.mg[aria-expanded=true] .ch{transform:rotate(180deg)}
+.sub{margin:2px 0 6px 22px;padding-left:10px;border-left:2px solid rgba(255,255,255,.25)}.sub[hidden]{display:none}.sub .ni{min-height:38px;font-weight:500;padding:8px 12px}
+.ni[aria-current=page],.mg.cur{background:rgba(255,255,255,.16)}
+#drawer{position:fixed;inset:0;z-index:98;display:flex}#drawer[hidden]{display:none}
+#drawer .dp{width:min(84%,320px);background:linear-gradient(180deg,#0e8a5f 0%,#07583c 100%);color:#fff;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 12px 24px}
+#drawer .dv{flex:1;background:rgba(0,0,0,.45)}
+.hb{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;width:40px;height:40px;font-size:22px;line-height:1}
+.mtop .rt{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex:1}
 /* mobile header + bottom nav */
 .mtop{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#0e8a5f,#07583c);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
 .mtop .logo{width:36px;height:36px;font-size:.95rem}
@@ -226,6 +236,7 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 <header class="mtop" id="mtop"></header>
 <main id="view"></main>
 </div>
+<div id="drawer" hidden><div class="dp"></div><div class="dv" data-dr="close"></div></div>
 <nav class="bn" id="bn" aria-label="Navigation principale"></nav>
 <div id="st" role="status"></div>
 <div id="lock" hidden></div>
@@ -318,14 +329,31 @@ var ICONS={
 function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n]+'</svg>'}
 var PAGES={home:["Tableau de bord","home"],orders:["Ventes","orders"],prod:["Produits et prix","stock"],pay:["Paiements","pay"],cash:["Caisse espèces","cash"],stock:["Stock","stock"],clients:["Clients","clients"],sup:["Fournisseurs","sup"],sal:["Salaires","sal"],tva:["TVA","tva"],stats:["Statistiques","stats"],save:["Excel et sauvegarde","save"],biz:["Activités","biz"],bl:["Bons de livraison","orders"],fac:["Factures","pay"],sf:["Factures fournisseurs","sup"],dv:["Devis","orders"]};
 var GROUPS=[["Principal",["home","orders","dv","bl","pay","cash"]],["Gestion",["prod","stock","clients","sup","sf","sal"]],["Finance",["fac","tva","stats"]],["Outils",["save","biz"]]];
-var BN=[["home","Accueil","home"],["orders","Ventes","orders"],["pay","Paiements","pay"],["cash","Caisse","cash"],["menu","Plus","menu"]];
+var BN=[["home","Accueil","home"],["orders","Ventes","orders"],["pay","Paiements","pay"],["cash","Caisse","cash"],["menu","Menu","menu"]];
 function bizOpts(){return S.biz.map(function(b){return '<option value="'+b.id+'"'+(b.id===S.cur?' selected':'')+'>'+esc(b.name)+'</option>'}).join("")}
+var MENU=[["home"],["stats"],["pay","Suivi des paiements"],["Vente","vente",["orders","dv","bl","fac"],"orders"],["Achats","achats",["sup","sf"],"sup"],["stock"],["prod","Produits et services"],["cash","Caisse et dépenses"],["clients"],["sal","Personnel et salaires"],["tva"],["save","Sauvegarde et sécurité"],["biz"]];
+var SUBL={orders:"Ventes et livraisons",dv:"Devis",bl:"Bons de livraison",fac:"Factures",sup:"Fournisseurs et achats",sf:"Factures fournisseurs"};
+var mgo={};
+function menuHTML(){
+  var h="";
+  MENU.forEach(function(m){
+    if(m.length===1||typeof m[2]==="undefined"){var k=m[0];h+='<button class="ni" data-go="'+k+'"'+(page===k?' aria-current="page"':'')+'>'+ic(PAGES[k][1])+(m[1]||PAGES[k][0])+'</button>';return}
+    var inside=m[2].indexOf(page)>=0,open=mgo[m[1]]!==undefined?mgo[m[1]]:inside;
+    h+='<button class="mg'+(inside?' cur':'')+'" data-mg="'+m[1]+'" aria-expanded="'+open+'"><span>'+ic(PAGES[m[3]][1])+m[0]+'</span><svg class="ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub"'+(open?'':' hidden')+'>'+m[2].map(function(k){return '<button class="ni" data-go="'+k+'"'+(page===k?' aria-current="page"':'')+'>'+(SUBL[k]||PAGES[k][0])+'</button>'}).join("")+'</div>';
+  });
+  return h;
+}
+document.addEventListener("click",function(e){
+  var g=e.target.closest("button[data-mg]");if(g){e.stopPropagation();var k=g.dataset.mg,cur=g.getAttribute("aria-expanded")==="true";mgo[k]=!cur;g.setAttribute("aria-expanded",String(!cur));var sb=g.nextElementSibling;if(sb)sb.hidden=cur;return}
+  var m=e.target.closest('button[data-go="menu"],[data-dr]');if(m){e.stopPropagation();var dr=$("drawer");dr.hidden=m.dataset.dr==="close";if(!dr.hidden)dr.querySelector(".dp").innerHTML='<div class="brand" style="margin-bottom:10px"><span class="logo">SP</span><div><b>Sati Prada</b><small>Gestion de l’entreprise</small></div></div>'+menuHTML();return}
+  var n=e.target.closest("#drawer button[data-go]");if(n){$("drawer").hidden=true}
+},true);
 function shell(){
   var h='<div class="brand"><span class="logo">SP</span><div><b>Sati Prada</b><small>Gestion de l’entreprise</small></div></div><label class="bsel"><span>Activité</span><select id="biz">'+bizOpts()+'</select></label>';
-  GROUPS.forEach(function(g){h+='<div class="sg">'+g[0]+'</div>';g[1].forEach(function(k){h+='<button class="ni" data-go="'+k+'"'+(page===k?' aria-current="page"':'')+'>'+ic(PAGES[k][1])+PAGES[k][0]+'</button>'})});
+  h+=menuHTML();
   if(deferred)h+='<button class="inst" data-inst="1">Installer l’application</button>';
   $("side").innerHTML=h;
-  $("mtop").innerHTML='<div class="brand"><span class="logo">SP</span><b>Sati Prada</b></div><select id="biz2" aria-label="Activité">'+bizOpts()+'</select>';
+  $("mtop").innerHTML='<div class="brand"><span class="logo">SP</span><b>Sati Prada</b></div><div class="rt"><select id="biz2" aria-label="Activité">'+bizOpts()+'</select><button class="hb" data-dr="open" aria-label="Menu">☰</button></div>';
   var inBn=["home","orders","pay","cash"];
   $("bn").innerHTML=BN.map(function(x){var cur=x[0]===page||(x[0]==="menu"&&inBn.indexOf(page)<0);return '<button data-go="'+x[0]+'"'+(cur?' aria-current="page"':'')+'>'+ic(x[2])+x[1]+'</button>'}).join("");
 }
