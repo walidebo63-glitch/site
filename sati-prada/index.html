@@ -113,6 +113,8 @@ p{margin:0}
 .tag.red{background:var(--redl);color:var(--red)}
 .tag.amb{background:var(--ambl);color:var(--amb)}
 .tag.gray{background:#eceff0;color:#4b5a55}
+.br{margin:0 0 12px}.bt{display:flex;justify-content:space-between;gap:10px;font-size:.88rem}.bt span{font-weight:600;overflow:hidden;text-overflow:ellipsis}.bt b{white-space:nowrap}.bb{height:10px;background:var(--gl);border-radius:6px;overflow:hidden;margin:4px 0 2px}.bb i{display:block;height:100%;background:var(--g);border-radius:6px}.bb i.warn{background:#e0a100}.bb i.neg{background:#c0392b}.br small{color:var(--mute);font-size:.76rem}
+.ins{border-radius:12px;padding:10px 12px;margin-bottom:10px}.ins p{margin:6px 0 0;font-size:.88rem}.ins.bad{background:#fdecea}.ins.good{background:var(--gl)}.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;margin-bottom:4px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.sec{font-size:1.05rem;margin:18px 0 8px}
 .mini{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#f6faf8;margin-bottom:7px}
 .mini.red{background:var(--redl)}
 .mini span{min-width:0;overflow-wrap:anywhere}
@@ -621,10 +623,80 @@ function ms(k){
   mine("tva").forEach(function(e){if(e.type==="charge"&&String(e.date).slice(0,7)===k)r.chg+=+e.ht||0});
   r.gm=r.ht-r.cost;r.profit=r.gm-r.sal-r.chg;return r;
 }
+var sr="3";
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-sr]");if(!b)return;e.stopPropagation();sr=b.dataset.sr;render()},true);
+function srKeys(){
+  var n=new Date(),i,K=[],cnt=sr==="1"?1:sr==="3"?3:sr==="12"?12:0;
+  if(!cnt){var f=firstMonth()||today().slice(0,7),cur=today().slice(0,7),y=+f.slice(0,4),m=+f.slice(5);while((y+"-"+pad2(m))<=cur&&K.length<36){K.push(y+"-"+pad2(m));m++;if(m>12){m=1;y++}}return K}
+  for(i=cnt-1;i>=0;i--){var d=new Date(n.getFullYear(),n.getMonth()-i,1);K.push(d.getFullYear()+"-"+pad2(d.getMonth()+1))}
+  return K;
+}
+function brs(L,mx,cls){
+  return L.map(function(x){var w=mx>0?Math.max(0,Math.round(x.v/mx*100)):0;return '<div class="br"><div class="bt"><span>'+esc(x.l)+'</span><b>'+x.t+'</b></div><div class="bb"><i class="'+(x.c||cls||"")+'" style="width:'+w+'%"></i></div>'+(x.s?'<small>'+x.s+'</small>':'')+'</div>'}).join("");
+}
 function vStats(){
+  var K=srKeys(),KS={},T={ttc:0,ht:0,cost:0,gm:0,sal:0,chg:0,profit:0,n:0},MS=K.map(function(k){KS[k]=1;var x=ms(k);["ttc","ht","cost","gm","sal","chg","profit","n"].forEach(function(f){T[f]+=x[f]});return x});
+  var CL={},PR={},CT={},now=today(),late=0,lateN=0,restAll=0;
+  mine("orders").forEach(function(o){
+    if(o.stage>=3&&o.liv){
+      var r0=rem(o);if(r0>0){restAll+=r0;if(o.liv<addD(now,-60)){late+=r0;lateN++}}
+      if(!KS[o.liv.slice(0,7)])return;
+      var m=ht(o)-mat(o),nc=!(+o.cost>0),c=CL[o.client]=CL[o.client]||{ttc:0,m:0,n:0};c.ttc+=tot(o);c.m+=m;c.n++;
+      var p=PR[o.prod||"Sans nom"]=PR[o.prod||"Sans nom"]||{q:0,ttc:0,m:0,nc:0,ht:0};p.q+=+o.qty||0;p.ttc+=tot(o);p.ht+=ht(o);p.m+=m;if(nc)p.nc=1;
+    }
+  });
+  var catMap={};mine("products").concat(mine("stock")).forEach(function(x){if(x.name)catMap[x.name]=catOf(x)});
+  Object.keys(PR).forEach(function(n){var c=catMap[n]||catOf({name:n}),q=CT[c]=CT[c]||{ttc:0,m:0};q.ttc+=PR[n].ttc;q.m+=PR[n].m});
+  var labs={"1":"Ce mois","3":"3 mois","12":"12 mois","all":"Tout"};
+  var h=head("Statistiques","Où vous gagnez, où sont les problèmes")+'<div class="chips" role="group">'+["1","3","12","all"].map(function(v){return '<button data-sr="'+v+'" aria-pressed="'+(sr===v)+'">'+labs[v]+'</button>'}).join("")+'</div>';
+  h+='<div class="kpis">'+kpi("Ventes (TTC)",dh(T.ttc),"green",T.n+" vente(s) livrée(s)")+kpi("Marge brute",dh(T.gm),T.gm<0?"red":"green",T.ht>0?Math.round(T.gm/T.ht*100)+" % des ventes HT":"")+kpi("Bénéfice estimé",dh(T.profit),T.profit<0?"red":"green","après salaires et charges")+kpi("Clients à encaisser",dh(restAll),restAll>0?"red":"green",late>0?dh(late)+" depuis plus de 60 jours":"")+'</div>';
+  if(!T.n){return h+'<div class="card"><div class="empty">Aucune vente livrée sur cette période. Les graphiques apparaissent dès la première livraison.</div></div>'+vStatsM()}
+  var cn=Object.keys(CL).sort(function(a,b){return CL[b].ttc-CL[a].ttc}),pn=Object.keys(PR).sort(function(a,b){return PR[b].m-PR[a].m}),bad=[],good=[];
+  var topC=cn[0],sh=topC?Math.round(CL[topC].ttc/T.ttc*100):0;
+  if(cn.length===1)bad.push("Un seul client sur cette période : "+esc(cn[0])+".");
+  else if(sh>=50)bad.push("Dépendance : "+esc(topC)+" = "+sh+" % de vos ventes. Si ce client s’arrête, l’activité chute. Cherchez d’autres clients.");
+  else if(sh>=35)bad.push("Attention : "+esc(topC)+" = "+sh+" % de vos ventes. Essayez de ne pas dépasser 35 %.");
+  else good.push("Ventes bien réparties : le plus gros client ("+esc(topC)+") ne fait que "+sh+" %.");
+  var nocost=pn.filter(function(n){return PR[n].nc});if(nocost.length)bad.push("Prix de revient non rempli pour "+nocost.length+" produit(s) ("+nocost.slice(0,3).map(esc).join(", ")+(nocost.length>3?"…":"")+") : leur marge est surestimée.");
+  pn.filter(function(n){return !PR[n].nc&&PR[n].ht>0&&PR[n].m/PR[n].ht<.15}).slice(0,3).forEach(function(n){bad.push(esc(n)+" : marge faible ("+Math.round(PR[n].m/PR[n].ht*100)+" %). Augmentez le prix ou baissez le coût.")});
+  if(T.gm>0&&(T.sal+T.chg)/T.gm>.8)bad.push("Salaires + charges = "+Math.round((T.sal+T.chg)/T.gm*100)+" % de la marge : il reste très peu de bénéfice.");
+  if(T.profit<0)bad.push("Perte estimée de "+dh(-T.profit)+" sur la période.");
+  if(late>0)bad.push("Paiements en retard : "+dh(late)+" ("+lateN+" vente(s)) livrées depuis plus de 60 jours, non payées. Relancez.");
+  var lowS=mine("stock").filter(function(x){return (+x.qty)<=(+x.min)}).length;if(lowS)bad.push(lowS+" produit(s) en stock bas : risque de rupture.");
+  var ow=0;mine("suppliers").forEach(function(f){ow+=+f.owed||0});if(ow>0)bad.push("Dettes fournisseurs : "+dh(ow)+".");
+  var bp=pn.filter(function(n){return !PR[n].nc})[0];if(bp&&PR[bp].m>0)good.push("Produit le plus rentable : "+esc(bp)+" ("+dh(PR[bp].m)+" de marge, "+Math.round(PR[bp].m/Math.max(1,T.gm)*100)+" % du total).");
+  var bm=-1,wm=-1;MS.forEach(function(x,i){if(x.n&&(bm<0||x.profit>MS[bm].profit))bm=i;if(x.n&&(wm<0||x.profit<MS[wm].profit))wm=i});
+  if(K.length>1&&bm>=0)good.push("Meilleur mois : "+K[bm].slice(5)+"/"+K[bm].slice(0,4)+" ("+dh(MS[bm].profit)+" de bénéfice).");
+  if(K.length>1&&wm>=0&&wm!==bm&&MS[wm].profit<0)bad.push("Pire mois : "+K[wm].slice(5)+"/"+K[wm].slice(0,4)+" (perte de "+dh(-MS[wm].profit)+").");
+  if(T.ht>0&&T.gm/T.ht>=.25)good.push("Bonne marge globale : "+Math.round(T.gm/T.ht*100)+" % des ventes HT.");
+  if(T.profit>0)good.push("Bénéfice positif sur la période : "+dh(T.profit)+".");
+  if(restAll===0)good.push("Aucun client ne vous doit d’argent.");
+  h+='<div class="card"><h2>Points forts et problèmes</h2>'+(bad.length?'<div class="ins bad"><b>À surveiller</b>'+bad.map(function(x){return '<p>⚠ '+x+'</p>'}).join("")+'</div>':'')+(good.length?'<div class="ins good"><b>Vos avantages</b>'+good.map(function(x){return '<p>✔ '+x+'</p>'}).join("")+'</div>':'')+(!bad.length&&!good.length?'<div class="empty">Rien à signaler.</div>':'')+'</div>';
+  var W=640,H=240,L0=44,R0=8,T0=18,B0=26,n=K.length,mxv=0,mnv=0;MS.forEach(function(x){mxv=Math.max(mxv,x.ttc,x.profit);mnv=Math.min(mnv,x.profit)});
+  var mx=nice(mxv||1),mn=mnv<0?-nice(-mnv):0,rg=mx-mn,ph=H-T0-B0,slot=(W-L0-R0)/n,bw=Math.max(4,Math.min(22,slot*.36));
+  function yv(v){return T0+ph*(mx-v)/rg}
+  var zy=yv(0),svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Ventes et bénéfice par mois">';
+  [mx,mx/2,0].concat(mn<0?[mn]:[]).forEach(function(v){svg+='<line class="gl" x1="'+L0+'" x2="'+(W-R0)+'" y1="'+yv(v)+'" y2="'+yv(v)+'"/><text x="'+(L0-6)+'" y="'+(yv(v)+4)+'" text-anchor="end">'+fk(v)+'</text>'});
+  MS.forEach(function(x,i){
+    var cx=L0+i*slot+slot/2,tx=K[i].slice(5)+"/"+K[i].slice(2,4)+" · Ventes "+dh(x.ttc)+" · Bénéfice "+dh(x.profit),y1=yv(x.ttc),y2=yv(x.profit);
+    if(x.ttc>0)svg+='<rect x="'+(cx-bw-1)+'" y="'+y1+'" width="'+bw+'" height="'+Math.max(1,zy-y1)+'" rx="3" fill="var(--g)"/>';
+    if(x.profit!==0)svg+='<rect x="'+(cx+1)+'" y="'+Math.min(y2,zy)+'" width="'+bw+'" height="'+Math.max(1,Math.abs(zy-y2))+'" rx="3" fill="'+(x.profit<0?"#c0392b":"#e0a100")+'"/>';
+    if(n<=8||i%2===(n-1)%2)svg+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle">'+K[i].slice(5)+'/'+K[i].slice(2,4)+'</text>';
+    svg+='<rect class="chit" x="'+(L0+i*slot)+'" y="'+T0+'" width="'+slot+'" height="'+ph+'" data-t="'+esc(tx)+'"><title>'+esc(tx)+'</title></rect>';
+  });
+  svg+='</svg>';
+  h+='<div class="card"><h2>Mois par mois</h2><div class="lg"><span><i style="background:var(--g)"></i>Ventes</span><span><i style="background:#e0a100"></i>Bénéfice</span><span><i style="background:#c0392b"></i>Perte</span></div>'+svg+'<details class="tv"><summary>Voir en tableau</summary><table><tr><th>Mois</th><th class="n">Ventes</th><th class="n">Marge</th><th class="n">Bénéfice</th></tr>'+K.map(function(k,i){return '<tr><td>'+k.slice(5)+'/'+k.slice(0,4)+'</td><td class="n">'+dh(MS[i].ttc)+'</td><td class="n">'+dh(MS[i].gm)+'</td><td class="n">'+dh(MS[i].profit)+'</td></tr>'}).join("")+'</table></details></div>';
+  h+='<div class="card"><h2>Chiffre d’affaires par client</h2>'+brs(cn.slice(0,10).map(function(c){var x=CL[c],rr=clientRest(c),pc=Math.round(x.ttc/T.ttc*100);return {l:c,v:x.ttc,t:dh(x.ttc)+' · '+pc+' %',s:x.n+' vente(s) · marge '+dh(x.m)+(rr>0?' · <span style="color:var(--red)">doit '+dh(rr)+'</span>':''),c:pc>=50?"warn":""}}),CL[cn[0]].ttc)+(cn.length>10?'<p class="note">+ '+(cn.length-10)+' autre(s) client(s)</p>':'')+'</div>';
+  var mmx=Math.max.apply(null,pn.map(function(n){return Math.max(0,PR[n].m)}).concat([1]));
+  h+='<div class="card"><h2>Bénéfice par produit (marge)</h2>'+brs(pn.slice(0,10).map(function(n){var x=PR[n];return {l:n,v:Math.max(0,x.m),t:dh(x.m)+(x.ht>0&&!x.nc?' · '+Math.round(x.m/x.ht*100)+' %':''),s:x.q.toLocaleString("fr-FR")+' vendu(s) · ventes '+dh(x.ttc)+(x.nc?' · <span style="color:var(--red)">coût non rempli</span>':''),c:x.m<0?"neg":""}}),mmx)+'</div>';
+  var cts=Object.keys(CT).sort(function(a,b){return CT[b].ttc-CT[a].ttc});
+  if(cts.length>1)h+='<div class="card"><h2>Par catégorie</h2>'+brs(cts.map(function(c){return {l:c,v:CT[c].ttc,t:dh(CT[c].ttc),s:'marge '+dh(CT[c].m)}}),CT[cts[0]].ttc)+'</div>';
+  return h+vStatsM();
+}
+function vStatsM(){
   var k=mk(),r=ms(k),pv=ms(prevK(k)),s0=Mo();
   var tr=pv.ttc>0?Math.round((r.ttc-pv.ttc)/pv.ttc*100):null;
-  var h=head("Statistiques","Le résultat de chaque mois : ventes, marge et bénéfice")+monthNav()+'<div class="kpis">'+kpi("Ventes du mois (TTC)",dh(r.ttc),"green",r.n+" vente(s) livrée(s)"+(tr!==null?" · "+(tr>=0?"+":"")+tr+" % vs mois précédent":""))+kpi("Marge brute",dh(r.gm),r.gm<0?"red":"green",r.ht>0?Math.round(r.gm/r.ht*100)+" % des ventes HT":"")+kpi("Bénéfice estimé",dh(r.profit),r.profit<0?"red":"green","après salaires et charges")+kpi("Encaissé ce mois",dh(r.paid),"","argent réellement reçu")+'</div>';
+  var h='<h2 class="sec">Détail d’un mois</h2>'+monthNav()+'<div class="kpis">'+kpi("Ventes du mois (TTC)",dh(r.ttc),"green",r.n+" vente(s) livrée(s)"+(tr!==null?" · "+(tr>=0?"+":"")+tr+" % vs mois précédent":""))+kpi("Marge brute",dh(r.gm),r.gm<0?"red":"green",r.ht>0?Math.round(r.gm/r.ht*100)+" % des ventes HT":"")+kpi("Bénéfice estimé",dh(r.profit),r.profit<0?"red":"green","après salaires et charges")+kpi("Encaissé ce mois",dh(r.paid),"","argent réellement reçu")+'</div>';
   function ln(l,v,b,c){return '<div class="mini" style="'+(b?'font-weight:800;background:#e3f4ec':'')+'"><span>'+l+'</span><span'+(c?' style="color:var(--red)"':'')+'>'+v+'</span></div>'}
   h+='<div class="card"><h2>Comment le bénéfice est calculé</h2>'+ln("Ventes TTC",dh(r.ttc))+ln("− TVA collectée",dh(r.ttc-r.ht))+ln("= Ventes HT",dh(r.ht),1)+ln("− Coût de la matière",dh(r.cost))+ln("= Marge brute",dh(r.gm),1)+ln("− Salaires du mois",dh(r.sal))+ln("− Autres charges (page TVA, HT)",dh(r.chg))+ln("= Bénéfice estimé",dh(r.profit),1,r.profit<0)+'<p class="note">Le coût matière vient du prix d’achat saisi dans chaque produit ou vente. Si un produit n’a pas de coût, la marge paraît trop belle : remplissez-le dans « Produits et prix ».</p></div>';
   var pk=Object.keys(r.prods).sort(function(a,b){return r.prods[b].ttc-r.prods[a].ttc}),ck=Object.keys(r.cl).sort(function(a,b){return r.cl[b]-r.cl[a]}).slice(0,5);
