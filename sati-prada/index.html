@@ -929,7 +929,7 @@ function docRel(c,k){
 function docFac(fc){
   var f=C().ttc!==false?1.2:1,a=+fc.amount||0,det="";
   if(fc.rel){var B=blsOf(fc.client,fc.rel);if(B.length)det='<div class="mut" style="margin-top:6px">Bons de livraison de '+monthName(fc.rel)+' : '+B.map(function(b){return esc(b.no)}).join(", ")+'</div>'}
-  var html='<div class="hd">'+coHead()+'<div style="text-align:right"><h2 style="margin:0">FACTURE</h2><b>'+esc(fc.no)+'</b><div class="mut">Date : '+fd(fc.date)+'</div></div></div><div><b>Client :</b> '+esc(fc.client)+'</div>'+
+  var html='<div class="hd">'+coHead()+'<div style="text-align:right"><h2 style="margin:0">FACTURE</h2><b>'+esc(fc.no)+'</b><div class="mut">Date : '+fd(fc.date)+'</div></div></div><div><b>Client :</b> '+esc(fc.client)+'</div>'+(fc.bc?'<div><b>N° bon de commande :</b> '+esc(fc.bc)+'</div>':'')+(fc.due?'<div><b>Échéance :</b> '+fd(fc.due)+'</div>':'')+
   '<table><tr><th>Désignation</th><th class="r">Montant</th></tr><tr><td>'+esc(fc.obj||"Livraisons")+(fc.chq?'<br><span class="mut">Règlement par chèque n° '+esc(fc.chq)+'</span>':'')+det+'</td><td class="r">'+dh(a/f)+' HT</td></tr>'+
   '<tr><td class="r">TVA 20 %</td><td class="r">'+dh(a-a/f)+'</td></tr><tr><th class="r">Total TTC</th><th class="r">'+dh(a)+'</th></tr></table>';
   var msg="Bonjour "+fc.client+",\nFacture n° "+fc.no+" du "+fd(fc.date)+" : "+dh(a)+" TTC"+(fc.chq?" (chèque n° "+fc.chq+")":"")+".\nMerci, "+coName();
@@ -958,7 +958,7 @@ function vFac(){
   F.forEach(function(f){if(String(f.date).slice(0,7)===y)tm+=+f.amount||0});
   var cl=mine("clients").map(function(c){return '<option value="'+esc(c.name)+'">'}).join("");
   var h=head("Factures","Une facture pour chaque chèque reçu")+'<div class="kpis">'+kpi("Factures",String(F.length),"","")+kpi("Facturé ce mois",dh(tm),"","TTC")+'</div>'+
-  addBox("Nouvelle facture",'<label>Client<input id="ffc" list="cl3" placeholder="Nom du client"><datalist id="cl3">'+cl+'</datalist></label><label>Relevé du mois (facultatif)<input id="ffm" type="month"></label><div id="ffi" class="mini"></div><label>Montant TTC de cette facture (DH)<input id="ffa" type="number" inputmode="decimal"></label>'+fld("ffd","Date","date")+fld("ffn","N° du chèque (facultatif)","text")+fld("ffo","Objet (facultatif)","text","ex. Livraisons de décembre")+'<label>N° de facture<input id="ffno" value="'+esc(nextFac())+'"></label><button class="btn pri big" data-bl="fadd">Créer la facture</button>');
+  addBox("Nouvelle facture",'<label>Client<input id="ffc" list="cl3" placeholder="Nom du client"><datalist id="cl3">'+cl+'</datalist></label><label>Relevé du mois (facultatif)<input id="ffm" type="month"></label><div id="ffi" class="mini"></div><label>Montant TTC de cette facture (DH)<input id="ffa" type="number" inputmode="decimal"></label>'+fld("ffd","Date","date")+fld("ffn","N° du chèque (facultatif)","text")+fld("ffo","Objet (facultatif)","text","ex. Livraisons de décembre")+fld("ffe","Échéance : à payer avant le (facultatif)","date")+fld("ffb","N° bon de commande du client (facultatif)","text")+'<label>N° de facture<input id="ffno" value="'+esc(nextFac())+'"></label><button class="btn pri big" data-bl="fadd">Créer la facture</button>');
   if(!F.length)return h+'<div class="empty">Aucune facture.</div>';
   return h+F.map(function(f){return '<div class="row"><div class="main"><strong>'+esc(f.no)+' · '+esc(f.client)+'</strong><small>'+fd(f.date)+(f.chq?' · chèque '+esc(f.chq):'')+(f.rel?' · relevé '+esc(monthName(f.rel)):'')+'</small></div><span class="amt">'+dh(f.amount)+'</span><div class="act"><button class="btn pri" data-bl="fview" data-id="'+f.id+'">Voir / PDF</button><button class="btn dng" data-del="facs" data-id="'+f.id+'">'+(armed===f.id?'Sûr ?':'Supprimer')+'</button></div></div>'}).join("");
 }
@@ -989,7 +989,7 @@ function addBL(){
 }
 function addFac(){
   var c=vv("ffc"),a=+vv("ffa")||0;if(!c||!(a>0)){status("Client et montant obligatoires",true);return}
-  var m=vv("ffm"),f={id:uid(),biz:S.cur,no:vv("ffno")||nextFac(),client:c,date:vv("ffd")||today(),amount:a,chq:vv("ffn"),obj:vv("ffo")||(m?"Livraisons de "+monthName(m):"Livraisons"),rel:m};
+  var m=vv("ffm"),f={id:uid(),biz:S.cur,no:vv("ffno")||nextFac(),client:c,date:vv("ffd")||today(),amount:a,chq:vv("ffn"),obj:vv("ffo")||(m?"Livraisons de "+monthName(m):"Livraisons"),rel:m,due:vv("ffe"),bc:vv("ffb")};
   S.facs.push(f);if(!mine("clients").some(function(x){return x.name===c}))S.clients.push({id:uid(),biz:S.cur,name:c,phone:"",kind:kindSel()});
   clr("ff");save();render();status("Facture "+f.no+" créée ✓");docFac(f);
 }
@@ -1346,7 +1346,7 @@ var EF={
  tva:[["label","Libellé","text"],["ht","Montant HT (DH)","number"],["date","Date","date"],["rate","Taux TVA (%)","number"],["type","Type","sel",[["charge","Achat / charge"],["vente","Vente"]]]],
  sfacs:[["sup","Fournisseur","text"],["date","Date","date"],["no","N° de facture","text"],["amount","Montant TTC (DH)","number"],["note","Note","text"]],
  bls:[["no","N° du bon","text"],["client","Client","text"],["date","Date","date"]],
- facs:[["no","N° de facture","text"],["client","Client","text"],["date","Date","date"],["amount","Montant TTC (DH)","number"],["chq","N° du chèque","text"],["obj","Objet","text"]],
+ facs:[["no","N° de facture","text"],["client","Client","text"],["date","Date","date"],["amount","Montant TTC (DH)","number"],["chq","N° du chèque","text"],["obj","Objet","text"],["due","Échéance","date"],["bc","N° bon de commande","text"]],
  cash:[["who","Nom","text"],["reason","Motif","text"],["amount","Montant (DH)","number"],["date","Date","date"]]
 };
 var ET={orders:"la vente",products:"le produit",stock:"l’article",clients:"le client",suppliers:"le fournisseur",workers:"le salarié",tva:"la ligne",cash:"le mouvement",bls:"le bon",facs:"la facture",sfacs:"la facture reçue",devis:"le devis"};
