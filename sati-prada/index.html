@@ -227,6 +227,7 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 .dash>*,.cols2>*,.c1,.c2,.card{min-width:0}.mini b{overflow-wrap:anywhere}
 .cinfo{padding:9px 12px;border-radius:10px;font-size:.88rem;line-height:1.4;margin:-4px 0 4px;background:#eef5f1;color:#17432f}.cinfo.warn{background:#fff4dc;color:#7a4a00}.cinfo.bad{background:#fde7e7;color:#8a1c1c}.cinfo.new{background:#e8f0fb;color:#1b3f77}
 .act b{white-space:nowrap}.card .row{min-width:0}
+.qb{min-width:70px;font-weight:800}
 </style>
 </head>
 <body>
@@ -446,7 +447,8 @@ function vOrders(){
   var h=head("Ventes","Choisissez le produit et la quantité : le montant se calcule tout seul");
   var KP=''+'<div class="kpis">'+kpi("Commandes en cours",String(run),"",dh(vrun))+kpi("Matière à commander",String(buy),buy?"red":"","selon les délais")+kpi("Capacité de production",k>0?Math.round(k).toLocaleString("fr-FR")+"/j":"—","",k>0?bl.toLocaleString("fr-FR")+" unités en cours = "+Math.ceil(bl/k)+" j":"Réglez les machines ci-dessous")+kpi("Fin estimée",k>0?fd(addD(t,Math.ceil(bl/k))):"—","","production en cours")+'</div>';
   h+='<div class="card"><div class="fl" style="margin:0"><button class="btn pri big" data-cp="cl">Un client m’a payé</button></div><p class="note" style="margin:8px 0 0">Choisissez le client, écrivez le montant reçu : tout est mis à jour (dette, caisse si espèces).</p></div>';
-  h+=addBox("Nouvelle vente",'<label>Client<input id="f1" list="cl" placeholder="Écrivez ou choisissez le client" autocomplete="off"><datalist id="cl">'+cl+'</datalist></label><div id="f1_i"></div><label id="fkindw" hidden>Ce nouveau client est…<select id="fkind"><option value="par">Un particulier</option><option value="ent">Une entreprise</option></select></label>'+
+  h+='<div class="card"><button class="btn pri big" data-go="bl" data-open="1" style="width:100%">Nouvelle vente (bon de livraison)</button><p class="note" style="margin:8px 0 0">Plusieurs produits dans la même vente, le stock baisse tout seul.</p></div>';
+  h+=addBox("Commande à livrer plus tard (un seul produit)",'<label>Client<input id="f1" list="cl" placeholder="Écrivez ou choisissez le client" autocomplete="off"><datalist id="cl">'+cl+'</datalist></label><div id="f1_i"></div><label id="fkindw" hidden>Ce nouveau client est…<select id="fkind"><option value="par">Un particulier</option><option value="ent">Une entreprise</option></select></label>'+
    '<label>Produit<select id="f2"><option value="">— Choisir un produit —</option>'+mine("products").map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' · '+dh(p.price)+'</option>'}).join("")+'<option value="__o">Autre produit…</option></select></label><label id="f2bw" hidden>Nom du produit<input id="f2b" placeholder="ex. Sangle 25 mm noire"></label>'+
    fld("f3","Quantité","number")+fld("f4","Prix de vente / unité TTC (DH)","number")+fld("f6","Date de livraison","date")+
    '<label>Mode de paiement<select id="f7"><option value="cheque">Chèque</option><option value="espece">Espèces</option></select></label><details style="flex:1 1 100%"><summary style="font-weight:700;cursor:pointer;padding:6px 0">Plus d’options (coût, date et n° du chèque)</summary><div class="fl" style="margin-top:8px">'+fld("f5","Coût matière / unité (facultatif)","number")+fld("f8","Date du chèque (facultatif)","date")+fld("f9","N° du chèque (facultatif)","text")+'</div></details>'+
@@ -554,7 +556,7 @@ function vStock(){
   if(!L.length)return h+'<div class="empty">Aucun article dans cette liste.</div>';
   return h+L.slice().sort(function(a,b){return ((+a.qty)<=(+a.min)?0:1)-((+b.qty)<=(+b.min)?0:1)}).map(function(s){
     var lw=(+s.qty)<=(+s.min);
-    return '<div class="row '+(lw?'red':'ok')+'"><div class="main"><strong>'+esc(s.name)+'</strong><small>Alerte à '+esc(s.min)+' '+esc(s.unit)+'</small></div><span class="tag'+(lw?' red':'')+'">'+(lw?'Manque':'En stock')+'</span><div class="act"><button class="btn" data-q="-1" data-id="'+s.id+'" aria-label="Retirer 1">−</button><b>'+esc(s.qty)+' '+esc(s.unit)+'</b><button class="btn" data-q="1" data-id="'+s.id+'" aria-label="Ajouter 1">+</button><button class="btn dng" data-del="stock" data-id="'+s.id+'">'+(armed===s.id?'Sûr ?':'Supprimer')+'</button></div></div>';
+    return '<div class="row '+(lw?'red':'ok')+'"><div class="main"><strong>'+esc(s.name)+'</strong><small>Alerte à '+esc(s.min)+' '+esc(s.unit)+'</small></div><span class="tag'+(lw?' red':'')+'">'+(lw?'Manque':'En stock')+'</span><div class="act"><button class="btn" data-q="-1" data-id="'+s.id+'" aria-label="Retirer 1">−</button><b>'+'<button class="btn qb" data-sq="'+s.id+'" aria-label="Changer la quantité">'+esc(s.qty)+' '+esc(s.unit)+' ✎</button></b><button class="btn" data-q="1" data-id="'+s.id+'" aria-label="Ajouter 1">+</button><button class="btn dng" data-del="stock" data-id="'+s.id+'">'+(armed===s.id?'Sûr ?':'Supprimer')+'</button></div></div>';
   }).join("");
 }
 function Q(){if(!tq){var d=new Date();tq={y:d.getFullYear(),q:Math.floor(d.getMonth()/3)+1}}return tq}
@@ -1233,6 +1235,15 @@ document.addEventListener("click",function(e){
   if(a==="su"){
     mine("suppliers").forEach(function(f){if(+f.owed>0){n++;h+='<button class="btn big" data-sp="pay" data-id="'+f.id+'" style="display:flex;justify-content:space-between;width:100%;margin-bottom:6px"><span>'+esc(f.name)+'</span><b>'+dh(f.owed)+'</b></button>'}});
     E.innerHTML='<div class="box"><h2>Quel fournisseur avez-vous payé ?</h2>'+(n?'<p class="note" style="margin:0">Le montant à droite est ce que vous lui devez.</p>'+h:'<div class="empty">Vous ne devez rien à aucun fournisseur. Pour une dette, ajoutez un achat dans Fournisseurs.</div>')+'<div class="bt"><button class="btn big" data-cp="close">Fermer</button></div></div>';E.hidden=false;return}
+},true);
+/* stock : saisir la quantité */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-sq],button[data-sqo]");if(!b)return;e.stopPropagation();var E=$("ed");
+  if(b.dataset.sq){var s=find("stock",b.dataset.sq);if(!s)return;
+    E.innerHTML='<div class="box"><h2>'+esc(s.name)+'</h2><label>Combien en stock maintenant ? ('+esc(s.unit||"unités")+')<input id="sqv" type="number" inputmode="decimal" min="0" step="any" value="'+esc(s.qty)+'"></label><p class="note" style="margin:0">Écrivez le nombre exact que vous avez, puis Enregistrer.</p><div class="bt"><button class="btn big" data-sqo="x">Annuler</button><button class="btn pri big" data-sqo="'+s.id+'">Enregistrer</button></div></div>';E.hidden=false;var i=$("sqv");if(i){i.focus();i.select()}return}
+  if(b.dataset.sqo==="x"){closeEd();return}
+  var s2=find("stock",b.dataset.sqo),v=$("sqv").value;if(!s2)return;if(v===""||+v<0||isNaN(+v)){status("Écrivez un nombre (0 ou plus)",true);return}
+  s2.qty=+v;closeEd();save();render();status("Stock mis à jour ✓");
 },true);
 /* devis */
 var dvN=1,dvEd="";
