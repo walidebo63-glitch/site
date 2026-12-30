@@ -1236,6 +1236,10 @@ document.addEventListener("click",function(e){
     mine("suppliers").forEach(function(f){if(+f.owed>0){n++;h+='<button class="btn big" data-sp="pay" data-id="'+f.id+'" style="display:flex;justify-content:space-between;width:100%;margin-bottom:6px"><span>'+esc(f.name)+'</span><b>'+dh(f.owed)+'</b></button>'}});
     E.innerHTML='<div class="box"><h2>Quel fournisseur avez-vous payé ?</h2>'+(n?'<p class="note" style="margin:0">Le montant à droite est ce que vous lui devez.</p>'+h:'<div class="empty">Vous ne devez rien à aucun fournisseur. Pour une dette, ajoutez un achat dans Fournisseurs.</div>')+'<div class="bt"><button class="btn big" data-cp="close">Fermer</button></div></div>';E.hidden=false;return}
 },true);
+/* pas de suggestions automatiques du téléphone (anciennes valeurs) */
+function noAuto(r){[].forEach.call((r||document).querySelectorAll("input,textarea"),function(i){if(i.type!=="password"&&!i.hasAttribute("autocomplete"))i.setAttribute("autocomplete","off");if(i.type==="text"||i.type==="number"||i.type==="tel")i.setAttribute("autocorrect","off")})}
+document.addEventListener("focusin",function(e){var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA")&&!t.hasAttribute("autocomplete"))t.setAttribute("autocomplete","off")},true);
+new MutationObserver(function(){noAuto()}).observe(document.body,{childList:true,subtree:true});
 /* stock : saisir la quantité */
 document.addEventListener("click",function(e){
   var b=e.target.closest("button[data-sq],button[data-sqo]");if(!b)return;e.stopPropagation();var E=$("ed");
