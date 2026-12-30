@@ -537,11 +537,11 @@ function vSup(){
 }
 function vProd(){
   var L=mine("products");
-  var h=head("Produits et prix","Ajoutez chaque produit une seule fois avec son prix. Il apparaît ensuite dans Ventes.")+addBox("Nouveau produit",fld("f1","Nom du produit","text","ex. Sangle 3,4 cm noire","","dlNames")+nameList()+fld("f2","Prix de vente TTC (DH)","number")+fld("f3","Coût matière / unité (DH)","number")+fld("f4","Unité","text","pièce, mètre…")+fld("f6","Quantité en stock maintenant (facultatif)","number","ex. 5000")+'<label>Stock de ce produit (il baisse à chaque livraison)<select id="f5"><option value="__new">Créer le stock automatiquement</option><option value="">Pas de stock pour ce produit</option>'+mine("stock").map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join("")+'</select></label><button class="btn pri big" data-add="prod">Ajouter le produit</button>');
+  var h=head("Produits et prix","Ajoutez chaque produit une seule fois avec son prix. Il apparaît ensuite dans Ventes.")+addBox("Nouveau produit",fld("f1","Nom du produit","text","ex. Sangle 3,4 cm noire","","dlNames")+nameList()+fld("f2","Prix de vente TTC (DH)","number")+fld("f3","Coût matière / unité (DH)","number")+fld("f4","Unité","text","pièce, mètre…")+fld("f6","Quantité en stock maintenant (facultatif)","number","ex. 5000")+'<p class="note" style="margin:0">Ce produit aura son propre stock, qui baisse à chaque livraison.</p><button class="btn pri big" data-add="prod">Ajouter le produit</button>');
   if(!L.length)return h+'<div class="empty">Aucun produit. Ajoutez vos sangles avec leur prix pour vendre plus vite.</div>';
   return h+L.map(function(p){
     var m=(+p.price||0)/(C().ttc!==false?1.2:1)-(+p.cost||0);
-    return '<div class="row"><div class="main"><strong>'+esc(p.name)+'</strong><small>Marge HT par '+(esc(p.unit)||"unité")+' : '+dh(m)+((+p.price)?' ('+Math.round(m/((+p.price)/(C().ttc!==false?1.2:1))*100)+' %)':'')+'</small></div><div class="act"><label style="font-size:.75rem;color:var(--mute)">Prix TTC<input type="number" inputmode="decimal" data-pf="price" data-pid="'+p.id+'" value="'+(+p.price||0)+'"></label><label style="font-size:.75rem;color:var(--mute)">Coût<input type="number" inputmode="decimal" data-pf="cost" data-pid="'+p.id+'" value="'+(+p.cost||0)+'"></label><label style="font-size:.75rem;color:var(--mute)">Stock lié<select data-pf="sid" data-pid="'+p.id+'"><option value="">Aucun</option>'+mine("stock").map(function(t){return '<option value="'+t.id+'"'+(t.id===p.sid?' selected':'')+'>'+esc(t.name)+'</option>'}).join("")+'</select></label><button class="btn dng" data-del="products" data-id="'+p.id+'">'+(armed===p.id?'Sûr ?':'Supprimer')+'</button></div></div>';
+    return '<div class="row"><div class="main"><strong>'+esc(p.name)+'</strong><small>Marge HT par '+(esc(p.unit)||"unité")+' : '+dh(m)+((+p.price)?' ('+Math.round(m/((+p.price)/(C().ttc!==false?1.2:1))*100)+' %)':'')+'</small></div><div class="act"><label style="font-size:.75rem;color:var(--mute)">Prix TTC<input type="number" inputmode="decimal" data-pf="price" data-pid="'+p.id+'" value="'+(+p.price||0)+'"></label><label style="font-size:.75rem;color:var(--mute)">Coût<input type="number" inputmode="decimal" data-pf="cost" data-pid="'+p.id+'" value="'+(+p.cost||0)+'"></label>'+(find("stock",p.sid)?'<button class="btn qb" data-sq="'+p.sid+'">Stock : '+esc(find("stock",p.sid).qty)+' '+esc(find("stock",p.sid).unit||"")+' ✎</button>':'<button class="btn" data-ps="'+p.id+'">Activer le stock</button>')+'<button class="btn dng" data-del="products" data-id="'+p.id+'">'+(armed===p.id?'Sûr ?':'Supprimer')+'</button></div></div>';
   }).join("");
 }
 var skf="all";
@@ -832,7 +832,7 @@ document.addEventListener("click",function(e){
       var no0={id:uid(),biz:S.cur,client:n1,prod:pr0,sid:prd.sid||"",stkOut:0,qty:+val(3)||0,price:+val(4)||0,cost:+val(5)||0,liv:val(6)||(+$("f10").value===3?today():""),mode:$("f7").value,pdate:val(8),no:val(9),stage:+$("f10").value||0,paidOn:""};S.orders.push(no0);if(no0.stage>=3)deliverStock(no0);
       if(!mine("clients").some(function(c){return c.name===n1}))S.clients.push({id:uid(),biz:S.cur,name:n1,phone:"",kind:kindSel()});
     }
-    if(D.add==="prod"){var sid=$("f5").value,q0=+val(6)||0;if(q0<0){status("La quantité ne peut pas être négative",true);return}
+    if(D.add==="prod"){var sid="__new",q0=+val(6)||0;if(q0<0){status("La quantité ne peut pas être négative",true);return}
       if(sid==="__new"){sid=uid();S.stock.push({id:sid,biz:S.cur,name:n1,qty:q0,min:0,unit:val(4)})}
       S.products.push({id:uid(),biz:S.cur,name:n1,price:+val(2)||0,cost:+val(3)||0,unit:val(4),sid:sid})}
     if(D.add==="client"){if(!mine("clients").some(function(c){return c.name===n1}))S.clients.push({id:uid(),biz:S.cur,name:n1,phone:val(2),kind:$("f3").value})}
@@ -1249,6 +1249,8 @@ document.addEventListener("click",function(e){
   var s2=find("stock",b.dataset.sqo),v=$("sqv").value;if(!s2)return;if(v===""||+v<0||isNaN(+v)){status("Écrivez un nombre (0 ou plus)",true);return}
   s2.qty=+v;closeEd();save();render();status("Stock mis à jour ✓");
 },true);
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-ps]");if(!b)return;e.stopPropagation();var pr=find("products",b.dataset.ps);if(!pr)return;
+  var ns={id:uid(),biz:pr.biz,name:pr.name,qty:0,min:0,unit:pr.unit||""};S.stock.push(ns);pr.sid=ns.id;save();render();var q=document.querySelector('[data-sq="'+ns.id+'"]');if(q)q.click()},true);
 /* devis */
 var dvN=1,dvEd="";
 function nextDV(){var y=new Date().getFullYear(),m=0,P=pre("pdv","D-"),r=new RegExp("^"+rx(P)+"(\\d{4})-(\\d+)");S.devis.forEach(function(d){var x=String(d.no).match(r);if(x&&+x[1]===y&&+x[2]>m)m=+x[2]});return P+y+"-"+("000"+(m+1)).slice(-3)}
@@ -1331,7 +1333,7 @@ function dvTot(){var t=0;for(var i=0;i<dvN;i++){t+=(+(($("fdq"+i)||{}).value)||0
 /* modifier / copier n'importe quelle ligne */
 var EF={
  orders:[["client","Client","text"],["prod","Produit","text"],["qty","Quantité","number"],["price","Prix de vente / unité TTC (DH)","number"],["cost","Coût matière / unité (DH)","number"],["liv","Date de livraison","date"],["mode","Mode de paiement","sel",[["cheque","Chèque"],["espece","Espèces"]]],["pdate","Date du chèque","date"],["no","N° du chèque","text"]],
- products:[["name","Nom du produit","text"],["price","Prix de vente TTC (DH)","number"],["cost","Coût matière / unité (DH)","number"],["unit","Unité","text"],["sid","Article de stock lié","stk"]],
+ products:[["name","Nom du produit","text"],["price","Prix de vente TTC (DH)","number"],["cost","Coût matière / unité (DH)","number"],["unit","Unité","text"]],
  stock:[["name","Article","text"],["qty","Quantité","number"],["min","Alerte si moins de","number"],["unit","Unité","text"]],
  clients:[["name","Nom","text"],["kind","Type","sel",[["ent","Entreprise"],["par","Particulier"]]],["phone","Téléphone","text"]],
  suppliers:[["name","Fournisseur","text"],["item","Ce qu’il fournit","text"],["owed","Reste à payer (DH)","number"],["phone","Téléphone","text"]],
@@ -1375,6 +1377,7 @@ function saveEd(){
   if(neg){status("Les montants et quantités ne peuvent pas être négatifs",true);return}
   if(nv.sid==="__new"){var ns={id:uid(),biz:it.biz,name:nv.name||it.name,qty:0,min:0,unit:nv.unit||it.unit||""};S.stock.push(ns);nv.sid=ns.id}
   if((k==="orders"||k==="bls"||k==="facs"?!nv.client:(nv.name!=null&&!nv.name))){status("Le nom est obligatoire",true);return}
+  if(k==="products"){var ls=find("stock",it.sid);if(ls){if(nv.name)ls.name=nv.name;if(nv.unit!=null)ls.unit=nv.unit}}
   if(k==="orders"){
     var ntot=Math.round((+nv.qty||0)*(+nv.price||0)*100)/100,single=it.stage>=4&&(!it.pays||it.pays.length<=1);
     if(!single&&paidAmt(it)>0&&ntot<paidAmt(it)-0.004){status("Ce total est inférieur à ce qui a déjà été payé ("+dh(paidAmt(it))+")",true);return}
