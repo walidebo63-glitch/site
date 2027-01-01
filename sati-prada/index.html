@@ -563,7 +563,7 @@ var skf="all";
 document.addEventListener("click",function(e){var b=e.target.closest("button[data-sk]");if(!b)return;e.stopPropagation();skf=b.dataset.sk;render()},true);
 function vStock(){
   var L=mine("stock"),low=L.filter(function(s){return (+s.qty)<=(+s.min)}).length;
-  var h=head("Stock","Matières premières et produits")+'<div class="kpis">'+kpi("Articles",String(L.length),"","")+kpi("À réapprovisionner",String(low),low?"red":"green",low?"stock bas":"tout est bon")+'</div><div class="card"><label>Le stock commence à être compté à partir du<input type="date" id="stkfrom" value="'+esc(stkFrom())+'"></label><p class="note" style="margin:6px 0 0">Les bons de livraison datés avant ce jour ne touchent pas au stock (déjà compté). À partir de ce jour, chaque livraison retire du stock.</p></div>'+
+  var h=head("Stock","Matières premières et produits")+'<div class="kpis">'+kpi("Articles",String(L.length),"","")+kpi("À réapprovisionner",String(low),low?"red":"green",low?"stock bas":"tout est bon")+'</div><div class="card"><button class="btn pri big" data-pr="open" style="width:100%">＋ Production du jour (ajouter au stock)</button></div><div class="card"><label>Le stock commence à être compté à partir du<input type="date" id="stkfrom" value="'+esc(stkFrom())+'"></label><p class="note" style="margin:6px 0 0">Les bons de livraison datés avant ce jour ne touchent pas au stock (déjà compté). À partir de ce jour, chaque livraison retire du stock.</p></div>'+
    addBox("Nouvel article",fld("f1","Article","text","ex. Fil polyester blanc","","dlNames")+nameList()+fld("f2","Quantité","number")+fld("f3","Alerte si moins de","number")+fld("f4","Unité","text","kg, rouleaux…")+'<button class="btn pri big" data-add="stock">Ajouter</button>');
   if(!L.length)return h+'<div class="empty">Aucun article en stock.</div>';
   h+='<div class="chips" role="group">'+[["all","Tous ("+L.length+")"],["low","Manque ("+low+")"],["ok","En stock ("+(L.length-low)+")"]].map(function(f){return '<button data-sk="'+f[0]+'" aria-pressed="'+(skf===f[0])+'">'+f[1]+'</button>'}).join("")+'</div>';
@@ -708,6 +708,20 @@ document.addEventListener("click",function(e){
 document.addEventListener("change",function(e){var t=e.target;if(!t||t.id!=="pdimg"||!t.files||!t.files[0])return;var f=t.files[0],box=document.querySelector("#ed [data-pdo^='ok:']");if(!box)return;var pr=find("products",box.dataset.pdo.split(":")[1]);if(!pr)return;
   status("Photo en cours…");shrink(f,640,0.78).then(function(bl){var nid="pi"+uid();return fput(nid,{blob:bl,mime:"image/jpeg",name:"produit.jpg"}).then(function(){if(pr.img){fdel(pr.img.id);cloudDel(pr.img.id)}pr.img={id:nid,cloud:false};save();var im=$("pdprev");if(im){im.removeAttribute("src");im.dataset.fid=nid;im.style.display="";fillImgs($("ed"))}status("Photo ajoutée ✓")})}).catch(function(){status("Photo impossible",true)});
 });
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-pr]");if(!b)return;e.stopPropagation();var a=b.dataset.pr,E=$("ed");
+  if(a==="open"){var L=mine("stock"),o=L.map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+' (en stock : '+esc(x.qty)+' '+esc(x.unit||"")+')</option>'}).join("");
+    if(!L.length){status("Ajoutez d’abord vos articles dans Stock",true);return}
+    E.innerHTML='<div class="box"><h2>Production du jour</h2><label>Ce que vous avez fabriqué<select id="pri">'+o+'</select></label><label>Quantité fabriquée<input id="prq" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 500"></label><label>Date<input id="prd" type="date" value="'+today()+'"></label><details><summary class="btn" style="display:block;text-align:center;margin-top:6px">Retirer aussi la matière utilisée (facultatif)</summary><label>Matière utilisée<select id="prm"><option value="">— aucune —</option>'+o+'</select></label><label>Quantité de matière (kg)<input id="prk" type="number" inputmode="decimal" min="0" step="any"></label></details><div class="bt"><button class="btn big" data-pr="x">Annuler</button><button class="btn pri big" data-pr="ok">Enregistrer</button></div></div>';E.hidden=false;var i=$("prq");if(i)i.focus();return}
+  if(a==="x"){closeEd();return}
+  if(a==="ok"){var st=find("stock",$("pri").value),q=+$("prq").value,mid=$("prm").value,kg=+$("prk").value||0;
+    if(!st||!(q>0)){status("Écrivez la quantité fabriquée",true);return}
+    if(mid&&mid===st.id){status("La matière doit être différente de l’article fabriqué",true);return}
+    st.qty=Math.round(((+st.qty||0)+q)*100)/100;var mt=mid?find("stock",mid):null;
+    if(mt&&kg>0)mt.qty=Math.max(0,Math.round(((+mt.qty||0)-kg)*100)/100);
+    S.prodlog=S.prodlog||[];S.prodlog.push({id:uid(),biz:S.cur,sid:st.id,q:q,date:$("prd").value||today(),mid:mt?mt.id:"",kg:mt?kg:0});
+    closeEd();save();render();status("Production ajoutée : "+st.name+" +"+q+(mt&&kg>0?" · "+mt.name+" −"+kg:"")+" ✓")}
+},true);
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="stkfrom"&&t.value){S.stkFrom=t.value;save();status("Date de départ du stock enregistrée ✓")}});
 var catP=false,catH=false,catEx={};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-cat]");if(!b)return;e.stopPropagation();var a=b.dataset.cat;if(a==="p"){catP=!catP;render()}else if(a==="h"){catH=!catH;render()}else if(a.indexOf("c:")===0){var cn=a.slice(2);catEx[cn]=!catEx[cn];render()}else if(a==="doc")docCat();else if(a==="wa")window.open(catWa(),"_blank")},true);
