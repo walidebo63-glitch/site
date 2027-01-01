@@ -1069,6 +1069,47 @@ function docFac(fc){
   showDoc(html,wa(phone(fc.client),msg));
 }
 function blTot(){var t=0;for(var i=0;i<blN;i++){t+=(+(($("fbq"+i)||{}).value)||0)*(+(($("fbr"+i)||{}).value)||0)}var e=$("fbt");if(e)e.textContent="Total : "+dh(t)+" TTC"}
+function blRem(b){var t=0;blLines(b).forEach(function(o){t+=rem(o)});return Math.round(t*100)/100}
+function blPaid(b){var t=0;blLines(b).forEach(function(o){t+=paidAmt(o)});return Math.round(t*100)/100}
+var MODEL={espece:"Espèces",cheque:"Chèque",virement:"Virement"};
+function blPayInfo(b){
+  var r=blRem(b),g={},ks=[];blLines(b).forEach(function(o){opays(o).forEach(function(p){var k=[p.d,p.m,p.chq||"",p.cd||""].join("|");if(!g[k]){g[k]={p:p,a:0};ks.push(k)}g[k].a+=+p.a||0})});
+  var h='<div style="margin-top:4px">'+(r<=0.004?'<span class="tag">Payé ✓</span>':(blPaid(b)>0?'<span class="tag amb">Reste '+dh(r)+'</span>':'<span class="tag amb">Non payé</span>'))+'</div>';
+  ks.sort().forEach(function(k){var x=g[k],p=x.p;h+='<small style="display:block;color:var(--mute)">'+fd(p.d)+' · '+(MODEL[p.m]||"Paiement")+(p.chq?' n° '+esc(p.chq):'')+(p.cd?' (chèque du '+fd(p.cd)+')':'')+' · '+dh(x.a)+'</small>'});
+  return h;
+}
+function blPayBtn(b){
+  var r=blRem(b),pd=blPaid(b),h="";
+  if(r>0.004)h+='<button class="btn pri" data-bp="pay:'+b.id+'">Encaisser ce bon</button>';
+  if(pd>0)h+='<button class="btn dng" data-bp="undo:'+b.id+'">'+(armed==="u"+b.id?'Sûr ?':'Annuler paiements')+'</button>';
+  return h;
+}
+function payBL(b,amt,mode,date,chq,cd){
+  var L=blLines(b).slice().sort(function(a,b2){return String(a.id).localeCompare(String(b2.id))}),left=amt;
+  L.forEach(function(o){
+    if(left<=0.004)return;var r=rem(o),x=Math.round(Math.min(r,left)*100)/100;if(x<=0)return;
+    var rec={d:date,a:x,m:mode};if(chq)rec.chq=chq;if(cd)rec.cd=cd;
+    o.pays=opays(o).slice();o.pays.push(rec);left=Math.round((left-x)*100)/100;
+    if(mode==="espece")addCash("in",x,b.client,"Paiement bon "+b.no+" : "+(o.prod||""),date,"o:"+o.id);
+    if(rem(o)<=0.004){o.stage=4;o.paidOn=date}
+  });
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-bp]");if(!b)return;e.stopPropagation();var a=b.dataset.bp,E=$("ed"),id=a.indexOf(":")>0?a.split(":")[1]:"",bl=id?find("bls",id):null;
+  if(a==="x"){closeEd();return}
+  if(a.indexOf("pay:")===0&&bl){var r=blRem(bl);
+    E.innerHTML='<div class="box" data-blid="'+bl.id+'"><h2>Encaisser le bon '+esc(bl.no)+'</h2><div class="mini" style="font-weight:700"><span>'+esc(bl.client)+'</span><span>Reste : '+dh(r)+'</span></div><label>Montant reçu (DH)<input id="bpam" type="number" inputmode="decimal" step="any" value="'+r+'"></label><label>Comment il a payé<select id="bpmo"><option value="espece">Espèces (entre dans la caisse)</option><option value="cheque">Chèque</option><option value="virement">Virement</option></select></label><label>Date du paiement (reçu le)<input id="bpdt" type="date" value="'+today()+'"></label><div id="bpch" hidden><label>N° du chèque<input id="bpcn" placeholder="ex. 1234567"></label><label>Date écrite sur le chèque<input id="bpcd" type="date"></label></div><div class="bt"><button class="btn big" data-bp="x">Annuler</button><button class="btn pri big" data-bp="ok:'+bl.id+'">Enregistrer</button></div></div>';E.hidden=false;return}
+  if(a.indexOf("ok:")===0&&bl){var am=Math.round((+$("bpam").value||0)*100)/100,r2=blRem(bl);
+    if(!(am>0)){status("Entrez le montant reçu",true);return}
+    if(am>r2+0.004){status("Le montant dépasse le reste du bon ("+dh(r2)+")",true);return}
+    var mo=$("bpmo").value;payBL(bl,am,mo,$("bpdt").value||today(),mo==="cheque"?$("bpcn").value.trim():"",mo==="cheque"?$("bpcd").value:"");
+    closeEd();save();render();status("Paiement de "+dh(am)+" enregistré pour le bon "+bl.no+" ✓");return}
+  if(a.indexOf("undo:")===0&&bl){
+    if(armed!=="u"+id){armed="u"+id;render();return}
+    armed="";blLines(bl).forEach(function(o){S.cash=S.cash.filter(function(c){return c.ref!=="o:"+o.id});delete o.pays;o.stage=3;o.paidOn=""});
+    save();render();status("Paiements du bon "+bl.no+" annulés");return}
+},true);
+document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="bpmo"){var c=$("bpch");if(c)c.hidden=(t.value!=="cheque")}});
 function vBL(){
   var k=mk(),B=mine("bls").filter(function(b){return String(b.date).slice(0,7)===k}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||String(b.no).localeCompare(String(a.no))});
   var tt=0;B.forEach(function(b){tt+=blTotal(b)});
@@ -1083,7 +1124,7 @@ function vBL(){
   if(!B.length)return h+'<div class="empty">Aucun bon ce mois.</div>';
   h+='<div class="sg2">Relevé du mois par client</div>'+names.map(function(c){var n=blsOf(c,k).length,t=relTotal(c,k),d=facDone(c,k);
     return '<div class="row"><div class="main"><strong>'+esc(c)+'</strong><small>'+n+' bon(s) · Total '+dh(t)+(d?' · Facturé '+dh(d)+' · Reste '+dh(t-d):'')+'</small></div><div class="act"><button class="btn pri" data-bl="rel" data-c="'+esc(c)+'">Relevé / PDF</button></div></div>'}).join("");
-  h+='<div class="sg2">Bons du mois</div>'+B.map(function(b){return '<div class="row"><div class="main"><strong>'+esc(b.no)+' · '+esc(b.client)+'</strong><small>'+fd(b.date)+' · '+blLines(b).map(function(o){return esc(o.qty)+' × '+esc(o.prod)}).join(', ')+'</small></div><span class="amt">'+dh(blTotal(b))+'</span><div class="act"><button class="btn pri" data-bl="view" data-id="'+b.id+'">Voir / PDF</button><button class="btn dng" data-del="bls" data-id="'+b.id+'">'+(armed===b.id?'Sûr ?':'Supprimer')+'</button></div></div>'}).join("");
+  h+='<div class="sg2">Bons du mois</div>'+B.map(function(b){return '<div class="row"><div class="main"><strong>'+esc(b.no)+' · '+esc(b.client)+'</strong><small>'+fd(b.date)+' · '+blLines(b).map(function(o){return esc(o.qty)+' × '+esc(o.prod)}).join(', ')+'</small>'+blPayInfo(b)+'</div><span class="amt">'+dh(blTotal(b))+'</span><div class="act">'+blPayBtn(b)+'<button class="btn pri" data-bl="view" data-id="'+b.id+'">Voir / PDF</button><button class="btn dng" data-del="bls" data-id="'+b.id+'">'+(armed===b.id?'Sûr ?':'Supprimer')+'</button></div></div>'}).join("");
   return h;
 }
 function vFac(){
