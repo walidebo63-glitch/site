@@ -482,12 +482,24 @@ function vPay(){
   L.forEach(function(o){rest+=rem(o);if(o.pdate&&o.pdate<=t)due++;if(o.mode==="cheque")ch+=rem(o);else es+=rem(o)});
   var h=head("Paiements","Ce que vos clients doivent encore")+'<div class="kpis">'+kpi("Reste à encaisser",dh(rest),"green",L.length+" commande(s) livrée(s)")+kpi("À encaisser maintenant",String(due),due?"red":"","échéance atteinte")+kpi("En chèques",dh(ch),"","")+kpi("En espèces",dh(es),"","")+'</div>';
   if(!L.length)return h+'<div class="empty">Rien à encaisser pour le moment. Les commandes livrées apparaissent ici.</div>';
+  function grp(mode){
+    var G=[],m={};
+    L.filter(function(o){return o.mode===mode}).forEach(function(o){
+      var bl=o.bl?find("bls",o.bl):null;
+      if(!bl){G.push({o:o,r:rem(o),pd:o.pdate||""});return}
+      if(!m[bl.id]){m[bl.id]={bl:bl,o:o,r:0,pd:o.pdate||""};G.push(m[bl.id])}
+      var g=m[bl.id];if(o.pdate&&(!g.pd||o.pdate<g.pd))g.pd=o.pdate;
+    });
+    G.forEach(function(g){if(g.bl)g.r=blRem(g.bl)});
+    return G.filter(function(g){return g.r>0.004}).sort(function(a,b){return String(a.pd||"9").localeCompare(String(b.pd||"9"))});
+  }
   function sec(title,mode){
-    var A=L.filter(function(o){return o.mode===mode}).sort(function(a,b){return String(a.pdate||"9").localeCompare(String(b.pdate||"9"))});
+    var A=grp(mode);
     if(!A.length)return "";
-    return '<h2 style="margin-top:16px">'+title+' · '+dh(A.reduce(function(s,o){return s+rem(o)},0))+'</h2>'+A.map(function(o){
-      var d=o.pdate&&o.pdate<=t;
-      return '<div class="row '+(d?'red':'ok')+'"><div class="main"><strong>'+esc(o.client)+' · '+esc(o.prod)+'</strong><small>'+(mode==="cheque"?'Chèque '+(o.no?'n° '+esc(o.no)+' · ':'')+'à encaisser le ':'Promis pour le ')+fd(o.pdate)+'</small></div>'+
+    return '<h2 style="margin-top:16px">'+title+' · '+dh(A.reduce(function(s,g){return s+g.r},0))+'</h2>'+A.map(function(g){
+      var o=g.o,d=g.pd&&g.pd<=t;
+      if(g.bl)return '<div class="row '+(d?'red':'ok')+'"><div class="main"><strong>'+esc(g.bl.client)+' · Bon '+esc(g.bl.no)+'</strong><small>'+(mode==="cheque"?'Chèque à encaisser le ':'Promis pour ')+fd(g.pd)+'</small>'+blPayInfo(g.bl)+'</div>'+(d?'<span class="tag red">À encaisser</span>':'')+'<span class="amt">'+dh(g.r)+'</span><div class="act">'+blPayBtn(g.bl)+'</div></div>';
+      return '<div class="row '+(d?'red':'ok')+'"><div class="main"><strong>'+esc(o.client)+' · '+esc(o.prod)+'</strong><small>'+(mode==="cheque"?'Chèque '+(o.no?'n° '+esc(o.no)+' · ':'')+'à encaisser le ':'Promis pour ')+fd(o.pdate)+'</small></div>'+
       (d?'<span class="tag red">À encaisser</span>':'')+'<span class="amt">'+dh(rem(o))+'</span><div class="act">'+waBtn(o)+'<input type="date" data-edate="'+o.id+'" value="'+esc(o.pdate)+'" aria-label="Date"><button class="btn pri" data-adv="'+o.id+'">Encaissé</button></div></div>';
     }).join("");
   }
