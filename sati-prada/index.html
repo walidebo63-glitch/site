@@ -330,11 +330,11 @@ var ICONS={
  user:'<circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 3-7 8-7M18 8v6M15 11h6"/>'
 };
 function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n]+'</svg>'}
-var PAGES={home:["Tableau de bord","home"],orders:["Ventes","orders"],prod:["Produits et prix","stock"],pay:["Paiements","pay"],cash:["Caisse espèces","cash"],stock:["Stock","stock"],clients:["Clients","clients"],sup:["Fournisseurs","sup"],sal:["Salaires","sal"],tva:["TVA","tva"],stats:["Statistiques","stats"],save:["Excel et sauvegarde","save"],biz:["Activités","biz"],bl:["Bons de livraison","orders"],fac:["Factures","pay"],sf:["Factures fournisseurs","sup"],dv:["Devis","orders"]};
+var PAGES={home:["Tableau de bord","home"],orders:["Ventes","orders"],prod:["Produits et prix","stock"],pay:["Paiements","pay"],cash:["Caisse espèces","cash"],stock:["Stock","stock"],clients:["Clients","clients"],sup:["Fournisseurs","sup"],sal:["Salaires","sal"],tva:["TVA","tva"],stats:["Statistiques","stats"],save:["Excel et sauvegarde","save"],biz:["Activités","biz"],bl:["Bons de livraison","orders"],fac:["Factures","pay"],sf:["Factures fournisseurs","sup"],dv:["Devis","orders"],cat:["Catalogue","stock"]};
 var GROUPS=[["Principal",["home","orders","dv","bl","pay","cash"]],["Gestion",["prod","stock","clients","sup","sf","sal"]],["Finance",["fac","tva","stats"]],["Outils",["save","biz"]]];
 var BN=[["home","Accueil","home"],["orders","Ventes","orders"],["pay","Paiements","pay"],["cash","Caisse","cash"],["menu","Menu","menu"]];
 function bizOpts(){return S.biz.map(function(b){return '<option value="'+b.id+'"'+(b.id===S.cur?' selected':'')+'>'+esc(b.name)+'</option>'}).join("")}
-var MENU=[["home"],["stats"],["pay","Suivi des paiements"],["Vente","vente",["orders","dv","bl","fac"],"orders"],["Achats","achats",["sup","sf"],"sup"],["stock"],["prod","Produits et services"],["cash","Caisse et dépenses"],["clients"],["sal","Personnel et salaires"],["tva"],["save","Sauvegarde et sécurité"],["biz"]];
+var MENU=[["home"],["stats"],["pay","Suivi des paiements"],["Vente","vente",["orders","dv","bl","fac"],"orders"],["Achats","achats",["sup","sf"],"sup"],["stock"],["prod","Produits et services"],["cat","Catalogue"],["cash","Caisse et dépenses"],["clients"],["sal","Personnel et salaires"],["tva"],["save","Sauvegarde et sécurité"],["biz"]];
 var SUBL={orders:"Ventes et livraisons",dv:"Devis",bl:"Bons de livraison",fac:"Factures",sup:"Fournisseurs et achats",sf:"Factures fournisseurs"};
 var mgo={};
 function menuHTML(){
@@ -693,6 +693,24 @@ function vStats(){
   if(cts.length>1)h+='<div class="card"><h2>Par catégorie</h2>'+brs(cts.map(function(c){return {l:c,v:CT[c].ttc,t:dh(CT[c].ttc),s:'marge '+dh(CT[c].m)}}),CT[cts[0]].ttc)+'</div>';
   return h+vStatsM();
 }
+var catP=true,catT="Bx";
+document.addEventListener("click",function(e){var b=e.target.closest("[data-cat]");if(!b)return;e.stopPropagation();var a=b.dataset.cat;if(a==="p"){catP=!catP;render()}else if(a==="doc")docCat();else if(a==="wa")window.open(catWa(),"_blank")},true);
+function catItems(){var g={};mine("products").sort(byCat).forEach(function(p){var c=catOf(p);(g[c]=g[c]||[]).push(p)});return g}
+function catWa(){var g=catItems(),m="*Catalogue "+coName()+"*\n";Object.keys(g).forEach(function(c){m+="\n*"+c+"*\n"+g[c].map(function(p){return "- "+p.name+(catP&&+p.price?" : "+dh(p.price)+(p.unit?" / "+p.unit:"")+" TTC":"")}).join("\n")+"\n"});return "https://wa.me/?text="+encodeURIComponent(m+"\n"+((S.co||{}).tel?"Tél : "+S.co.tel:""))}
+function docCat(){
+  var g=catItems(),c=S.co||{},h='<div class="hd">'+coHead()+'<div style="text-align:right"><h2 style="margin:0">CATALOGUE</h2><div class="mut">'+fd(today())+'</div></div></div>';
+  Object.keys(g).forEach(function(k){h+='<h3 style="margin:16px 0 6px;color:var(--dc)">'+esc(k)+'</h3><table><tr><th>Produit</th>'+(catP?'<th class="r">Prix TTC</th>':'')+'</tr>'+g[k].map(function(p){return '<tr><td>'+esc(p.name)+'</td>'+(catP?'<td class="r">'+(+p.price?dh(p.price)+(p.unit?' / '+esc(p.unit):''):'Sur demande')+'</td>':'')+'</tr>'}).join("")+'</table>'});
+  h+='<p class="mut" style="margin-top:18px">'+(catP?'Prix TTC, valables sauf erreur. ':'')+'Contactez-nous'+(c.tel?' : '+esc(c.tel):'')+(c.mail?' · '+esc(c.mail):'')+'</p>';
+  showDoc(h,catWa());
+}
+function vCat(){
+  var g=catItems(),ks=Object.keys(g),n=mine("products").length;
+  var h=head("Catalogue","Vos produits prêts à envoyer à un client");
+  if(!n)return h+'<div class="card"><div class="empty">Ajoutez d’abord vos produits (page Produits et prix). Le catalogue se fait tout seul.</div></div>';
+  h+='<div class="card"><label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" data-cat="p"'+(catP?' checked':'')+' style="width:22px;height:22px"> Montrer les prix</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" data-cat="doc">Voir / PDF / Imprimer</button><button class="btn" data-cat="wa">Envoyer par WhatsApp</button></div></div>';
+  ks.forEach(function(k){h+='<div class="card"><h2>'+esc(k)+'</h2>'+g[k].map(function(p){return '<div class="mini"><span>'+esc(p.name)+'</span><span>'+(catP?(+p.price?dh(p.price)+(p.unit?' / '+esc(p.unit):''):'Sur demande'):'')+'</span></div>'}).join("")+'</div>'});
+  return h;
+}
 function vStatsM(){
   var k=mk(),r=ms(k),pv=ms(prevK(k)),s0=Mo();
   var tr=pv.ttc>0?Math.round((r.ttc-pv.ttc)/pv.ttc*100):null;
@@ -870,7 +888,7 @@ function exportExcel(){
   sheets.forEach(function(s,i){files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",text:sheetXml(s[1])})});
   saveBlob(zipBlob(files),"sati-prada-"+today()+".xlsx","Fichier Excel téléchargé ✓");
 }
-var VIEWS={prod:vProd,home:vHome,orders:vOrders,pay:vPay,cash:vCash,stock:vStock,clients:vClients,sup:vSup,sal:vSal,tva:vTva,stats:vStats,save:vSave,biz:vBiz,menu:vMenu,bl:vBL,fac:vFac,sf:vSF,dv:vDV};
+var VIEWS={prod:vProd,home:vHome,orders:vOrders,pay:vPay,cash:vCash,stock:vStock,clients:vClients,sup:vSup,sal:vSal,tva:vTva,stats:vStats,save:vSave,biz:vBiz,menu:vMenu,bl:vBL,fac:vFac,sf:vSF,dv:vDV,cat:vCat};
 function render(){
   norm();var keep={};
   [].forEach.call(document.querySelectorAll("#view [id^=f],#q"),function(e){keep[e.id]=e.value});
